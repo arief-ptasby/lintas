@@ -1,0 +1,18 @@
+services:
+  lintas-fe:
+    build:
+      context: .
+      target: dev
+    container_name: lintas-fe
+    restart: unless-stopped
+    working_dir: /app
+    ports:
+      - "4205:4200"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+      CI: "true"
+      CHOKIDAR_USEPOLLING: "true"
+

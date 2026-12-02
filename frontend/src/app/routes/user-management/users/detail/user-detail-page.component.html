@@ -1,0 +1,133 @@
+<page-header title="User Detail" [extra]="headerActions() ?? null">
+  <nav class="user-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/users">Users</a>
+    <span aria-hidden="true"> / </span>
+    <span>User Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate()) {
+      <button nz-button nzType="primary" (click)="edit()">Edit User</button>
+    }
+
+    @if (canUpdate() || canDelete()) {
+      <button nz-button nz-dropdown [nzDropdownMenu]="moreMenu">
+        More
+        <span nz-icon nzType="down"></span>
+      </button>
+      <nz-dropdown-menu #moreMenu="nzDropdownMenu">
+        <ul nz-menu>
+          @if (canUpdate()) {
+            <li nz-menu-item (click)="toggleActive()">
+              {{ user?.is_active ? 'Deactivate User' : 'Activate User' }}
+            </li>
+            <li nz-menu-item (click)="openResetPasswordModal()">Reset Password</li>
+          }
+          @if (canDelete()) {
+            <li
+              nz-menu-item
+              nz-popconfirm
+              nzPopconfirmTitle="Delete this user?"
+              (nzOnConfirm)="remove()"
+            >
+              <span class="text-error">Delete User</span>
+            </li>
+          }
+        </ul>
+      </nz-dropdown-menu>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="userQuery.isPending()">
+  @if (user; as item) {
+    <div nz-row [nzGutter]="24" class="user-detail__layout">
+      <div nz-col [nzXs]="24" [nzLg]="7" class="user-detail__sidebar">
+        <div class="user-detail__profile-card">
+          <nz-avatar class="user-detail__avatar" [nzText]="getInitials(item.name)" nzSize="large" />
+          <h2 class="user-detail__name">{{ item.name }}</h2>
+          <p class="user-detail__email">{{ item.email }}</p>
+          <div class="user-detail__badges">
+            <nz-tag>{{ roleLabel(item) }}</nz-tag>
+            <nz-tag [nzColor]="item.is_active ? 'success' : 'default'">
+              {{ item.is_active ? 'Active' : 'Inactive' }}
+            </nz-tag>
+          </div>
+        </div>
+      </div>
+
+      <div nz-col [nzXs]="24" [nzLg]="17" class="user-detail__main">
+        <div class="user-detail__account-card">
+          <h3 class="user-detail__card-title">Account Information</h3>
+          <div class="user-detail__fields user-detail__fields--grid">
+            <div class="user-detail__field">
+              <span class="user-detail__field-label">Username</span>
+              <span class="user-detail__field-sep">:</span>
+              <span class="user-detail__field-value">{{ item.username }}</span>
+            </div>
+            <div class="user-detail__field">
+              <span class="user-detail__field-label">Email</span>
+              <span class="user-detail__field-sep">:</span>
+              <span class="user-detail__field-value">{{ item.email }}</span>
+            </div>
+            <div class="user-detail__field">
+              <span class="user-detail__field-label">Phone</span>
+              <span class="user-detail__field-sep">:</span>
+              <span class="user-detail__field-value">{{ displayValue(item.phone) }}</span>
+            </div>
+            <div class="user-detail__field">
+              <span class="user-detail__field-label">Regional</span>
+              <span class="user-detail__field-sep">:</span>
+              <span class="user-detail__field-value">{{ displayValue(item.regional?.code) }}</span>
+            </div>
+            <div class="user-detail__field">
+              <span class="user-detail__field-label">Terminal</span>
+              <span class="user-detail__field-sep">:</span>
+              <span class="user-detail__field-value">{{ displayValue(item.terminal?.name) }}</span>
+            </div>
+            <div class="user-detail__field">
+              <span class="user-detail__field-label">Position</span>
+              <span class="user-detail__field-sep">:</span>
+              <span class="user-detail__field-value">{{ displayValue(item.position) }}</span>
+            </div>
+            <div class="user-detail__field">
+              <span class="user-detail__field-label">Last Login</span>
+              <span class="user-detail__field-sep">:</span>
+              <span class="user-detail__field-value">{{ formatDate(item.last_login_at) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</nz-spin>
+
+<nz-modal
+  [(nzVisible)]="resetPasswordVisible"
+  nzTitle="Reset Password"
+  [nzOkLoading]="updateMutation.isPending()"
+  (nzOnCancel)="closeResetPasswordModal()"
+  (nzOnOk)="submitResetPassword()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="resetPasswordForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>New Password</nz-form-label>
+        <nz-form-control nzErrorTip="Password must be at least 8 characters">
+          <input nz-input type="password" formControlName="password" autocomplete="new-password" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Confirm Password</nz-form-label>
+        <nz-form-control nzErrorTip="Please confirm the password">
+          <input
+            nz-input
+            type="password"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+          />
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

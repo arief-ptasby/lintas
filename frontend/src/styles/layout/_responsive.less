@@ -1,0 +1,26 @@
+/* stylelint-disable selector-class-pattern -- ng-alain BEM class overrides */
+@media (max-width: @mobile-max) {
+  .alain-default__content {
+    padding: 12px 16px !important;
+  }
+
+  .page-header {
+    padding: 12px 16px !important;
+  }
+
+  .ant-card .ant-row {
+    margin-inline: 0 !important;
+  }
+
+  .ant-modal {
+    max-width: calc(100vw - 32px) !important;
+    margin: 16px auto !important;
+  }
+
+  .lintas-data-table-card {
+    .ant-pagination {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+}

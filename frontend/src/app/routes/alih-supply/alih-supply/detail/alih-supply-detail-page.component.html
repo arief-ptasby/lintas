@@ -1,0 +1,192 @@
+<page-header [title]="item?.log_id ?? 'Detail Alih Supply'" [extra]="headerActions() ?? null">
+  <nav class="alih-supply-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/alih-supply">Alih Supply MT</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canApprove() && isPending()) {
+      <button nz-button nzType="primary" (click)="openApprove()">Approve</button>
+      <button nz-button nzDanger class="ml-sm" (click)="openReject()">Reject</button>
+    }
+    @if (canFinish() && isApproved()) {
+      <button nz-button nzType="primary" class="ml-sm" (click)="openFinish()">Selesai</button>
+    }
+    @if (canCancel() && isPending()) {
+      <button nz-button class="ml-sm" (click)="openCancel()">Cancel</button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="detailQuery.isPending()">
+  @if (item; as data) {
+    <nz-card class="mb-md" nzSize="small">
+      <div class="alih-supply-detail__summary-top">
+        <nz-tag [nzColor]="statusColor(data.status)">{{ data.status }}</nz-tag>
+        <p class="alih-supply-detail__subtitle">{{ data.fleet_code }} · {{ data.plate_number }}</p>
+      </div>
+
+      <div nz-row [nzGutter]="[16, 16]">
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="alih-supply-detail__stat">
+            <div class="alih-supply-detail__stat-label">Dari</div>
+            <div class="alih-supply-detail__stat-value">
+              {{ data.from_regional_code }} / {{ data.from_terminal_code }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="alih-supply-detail__stat">
+            <div class="alih-supply-detail__stat-label">Ke</div>
+            <div class="alih-supply-detail__stat-value">
+              {{ data.to_regional_code }} / {{ data.to_terminal_code }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="alih-supply-detail__stat">
+            <div class="alih-supply-detail__stat-label">Pengaju</div>
+            <div class="alih-supply-detail__stat-value">{{ data.submitter_name }}</div>
+            <div class="alih-supply-detail__stat-sub">
+              {{ data.submitted_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="alih-supply-detail__stat">
+            <div class="alih-supply-detail__stat-label">Tanggal Mulai</div>
+            <div class="alih-supply-detail__stat-value">
+              {{ data.start_date | date: 'dd MMM yyyy' }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="alih-supply-detail__stat">
+            <div class="alih-supply-detail__stat-label">Tanggal Selesai (rencana)</div>
+            <div class="alih-supply-detail__stat-value">
+              {{ data.end_date ? (data.end_date | date: 'dd MMM yyyy') : '—' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </nz-card>
+
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzXs]="24" [nzLg]="14">
+        <nz-card nzTitle="Catatan" class="mb-md" nzSize="small">
+          <p>{{ data.notes || '—' }}</p>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzLg]="10">
+        @if (data.approver_name) {
+          <nz-card nzTitle="Approval" class="mb-md" nzSize="small">
+            <div>{{ data.approver_name }} ({{ data.approver_email }})</div>
+            <div class="alih-supply-detail__stat-sub">
+              {{ data.approved_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+            @if (data.approval_notes) {
+              <p class="mt-sm">{{ data.approval_notes }}</p>
+            }
+          </nz-card>
+        }
+        @if (data.finished_by) {
+          <nz-card nzTitle="Selesai" class="mb-md" nzSize="small">
+            <div>{{ data.finished_by }} ({{ data.finished_email }})</div>
+            <div class="alih-supply-detail__stat-sub">
+              {{ data.finished_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+            @if (data.finish_notes) {
+              <p class="mt-sm">{{ data.finish_notes }}</p>
+            }
+          </nz-card>
+        }
+        @if (data.cancelled_by) {
+          <nz-card nzTitle="Pembatalan" class="mb-md" nzSize="small">
+            <div>{{ data.cancelled_by }}</div>
+            <div class="alih-supply-detail__stat-sub">
+              {{ data.cancelled_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+            @if (data.cancel_reason) {
+              <p class="mt-sm">{{ data.cancel_reason }}</p>
+            }
+          </nz-card>
+        }
+      </div>
+    </div>
+  }
+</nz-spin>
+
+<nz-modal
+  [nzVisible]="approveModalVisible()"
+  nzTitle="Approve Alih Supply"
+  [nzOkLoading]="approveMutation.isPending()"
+  (nzOnOk)="submitApprove()"
+  (nzOnCancel)="approveModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <p>Armada dan ban terpasang akan dipindahkan ke regional/terminal tujuan.</p>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="approveNotes()"
+      (ngModelChange)="approveNotes.set($event)"
+      placeholder="Catatan approval (opsional)"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="rejectModalVisible()"
+  nzTitle="Reject Alih Supply"
+  [nzOkLoading]="rejectMutation.isPending()"
+  (nzOnOk)="submitReject()"
+  (nzOnCancel)="rejectModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="rejectNotes()"
+      (ngModelChange)="rejectNotes.set($event)"
+      placeholder="Alasan penolakan (wajib)"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="cancelModalVisible()"
+  nzTitle="Batalkan Alih Supply"
+  [nzOkLoading]="cancelMutation.isPending()"
+  (nzOnOk)="submitCancel()"
+  (nzOnCancel)="cancelModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="cancelReason()"
+      (ngModelChange)="cancelReason.set($event)"
+      placeholder="Alasan pembatalan (opsional)"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="finishModalVisible()"
+  nzTitle="Selesaikan Alih Supply"
+  [nzOkLoading]="finishMutation.isPending()"
+  (nzOnOk)="submitFinish()"
+  (nzOnCancel)="finishModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <p>Armada dan ban terpasang akan dikembalikan ke regional/terminal asal.</p>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="finishNotes()"
+      (ngModelChange)="finishNotes.set($event)"
+      placeholder="Catatan selesai (opsional)"
+    ></textarea>
+  </ng-container>
+</nz-modal>

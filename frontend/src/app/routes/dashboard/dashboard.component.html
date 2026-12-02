@@ -1,0 +1,346 @@
+<div class="dashboard">
+  @if (isError()) {
+    <div class="dashboard-card dashboard-card--error">
+      <div class="dashboard-card__header">
+        <div>
+          <h3 class="dashboard-card__title">Gagal memuat dashboard</h3>
+          <p class="dashboard-card__subtitle">Periksa koneksi API lalu coba lagi.</p>
+        </div>
+        <button nz-button nzType="primary" (click)="retry()">
+          <span nz-icon nzType="reload"></span>
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+  } @else {
+    <!-- Row 1: Hero + Stats -->
+    <div nz-row [nzGutter]="[16, 16]" class="dashboard__row">
+      <div nz-col [nzXs]="24" [nzLg]="8">
+        <dashboard-hero />
+      </div>
+      <div nz-col [nzXs]="24" [nzLg]="16">
+        <div nz-row [nzGutter]="[12, 12]">
+          @if (isLoading()) {
+            @for (_ of [1, 2, 3, 4]; track $index) {
+              <div nz-col [nzXs]="12" [nzSm]="12" [nzMd]="6">
+                <nz-skeleton
+                  class="dashboard-stat-skeleton"
+                  [nzActive]="true"
+                  [nzParagraph]="{ rows: 2 }"
+                />
+              </div>
+            }
+          } @else {
+            @for (stat of statCards(); track stat.label) {
+              <div nz-col [nzXs]="12" [nzSm]="12" [nzMd]="6">
+                <dashboard-stat-card
+                  [label]="stat.label"
+                  [value]="stat.value"
+                  [icon]="stat.icon"
+                  [colorKey]="stat.colorKey"
+                />
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Analytics -->
+    <div nz-row [nzGutter]="[16, 16]" class="dashboard__row">
+      <div nz-col [nzXs]="24" [nzLg]="16">
+        <div class="dashboard-card">
+          <div class="dashboard-card__header">
+            <div>
+              <h3 class="dashboard-card__title">Trend Tire Visual Check</h3>
+              <p class="dashboard-card__subtitle">30 hari terakhir</p>
+            </div>
+          </div>
+          @if (isLoading() || !chartsReady() || !inspectionTrendOption()) {
+            <nz-skeleton
+              class="dashboard-chart-skeleton dashboard-chart-skeleton--lg"
+              [nzActive]="true"
+              [nzParagraph]="{ rows: 8 }"
+            />
+          } @else {
+            <chart-echarts [height]="chartHeightLg" [option]="inspectionTrendOption()!" />
+          }
+        </div>
+      </div>
+      <div nz-col [nzXs]="24" [nzLg]="8">
+        <div class="dashboard-card">
+          <div class="dashboard-card__header">
+            <div>
+              <h3 class="dashboard-card__title">Status Ban</h3>
+              <p class="dashboard-card__subtitle">Distribusi inventory ban</p>
+            </div>
+          </div>
+          @if (isLoading() || !chartsReady() || !banStatusDonutOption()) {
+            <nz-skeleton
+              class="dashboard-chart-skeleton dashboard-chart-skeleton--lg"
+              [nzActive]="true"
+              [nzParagraph]="{ rows: 8 }"
+            />
+          } @else {
+            <chart-echarts [height]="chartHeightLg" [option]="banStatusDonutOption()!" />
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Operations -->
+    <div nz-row [nzGutter]="[16, 16]" class="dashboard__row">
+      <div nz-col [nzXs]="24" [nzLg]="12">
+        <div class="dashboard-card">
+          <div class="dashboard-card__header">
+            <div>
+              <h3 class="dashboard-card__title">Performa Regional</h3>
+              <p class="dashboard-card__subtitle">Armada aktif per regional</p>
+            </div>
+          </div>
+          @if (isLoading() || !chartsReady() || !regionalPerformanceOption()) {
+            <nz-skeleton
+              class="dashboard-chart-skeleton dashboard-chart-skeleton--md"
+              [nzActive]="true"
+              [nzParagraph]="{ rows: 6 }"
+            />
+          } @else if ((summary()?.regional_performance?.length ?? 0) === 0) {
+            <nz-empty nzNotFoundContent="Belum ada armada aktif" />
+          } @else {
+            <chart-echarts [height]="chartHeightMd" [option]="regionalPerformanceOption()!" />
+          }
+        </div>
+      </div>
+      <div nz-col [nzXs]="24" [nzLg]="12">
+        <div class="dashboard-card dashboard-card--pending">
+          <div class="dashboard-card__header">
+            <div>
+              <h3 class="dashboard-card__title">Pending Actions</h3>
+              <p class="dashboard-card__subtitle">Memerlukan tindakan segera</p>
+            </div>
+            <nz-badge [nzCount]="pendingTotal()" [nzOverflowCount]="99" />
+          </div>
+          @if (isLoading()) {
+            <nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 4 }" />
+          } @else {
+            <ul class="dashboard-pending-list">
+              @for (action of pendingActions(); track action.key) {
+                <li class="dashboard-pending-list__item">
+                  <a class="dashboard-pending-list__link" [routerLink]="pendingLinks[action.key]">
+                    <div class="dashboard-pending-list__left">
+                      <span
+                        class="dashboard-pending-list__icon"
+                        [class]="'dashboard-pending-list__icon--' + action.severity"
+                      >
+                        <span nz-icon [nzType]="action.icon" nzTheme="outline"></span>
+                      </span>
+                      <span class="dashboard-pending-list__label">{{ action.label }}</span>
+                    </div>
+                    <nz-badge
+                      [nzCount]="action.count"
+                      [nzStyle]="{ backgroundColor: 'var(--primary)' }"
+                    />
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 4: Alerts -->
+    <div nz-row [nzGutter]="[16, 16]" class="dashboard__row">
+      <div nz-col [nzXs]="24">
+        <div class="dashboard-card">
+          <div class="dashboard-card__header">
+            <div>
+              <h3 class="dashboard-card__title">Alert &amp; Peringatan</h3>
+              <p class="dashboard-card__subtitle">Notifikasi kritis operasional</p>
+            </div>
+            @if (!isLoading()) {
+              <nz-tag [nzColor]="fleetAlerts().length ? 'error' : 'default'">
+                {{ fleetAlerts().length }} Aktif
+              </nz-tag>
+            }
+          </div>
+          @if (isLoading()) {
+            <nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 4 }" />
+          } @else if (fleetAlerts().length === 0) {
+            <nz-empty nzNotFoundContent="Tidak ada alert aktif" />
+          } @else {
+            <ul class="dashboard-alert-list">
+              @for (
+                alert of fleetAlerts();
+                track alert.title + alert.occurred_at + alert.description
+              ) {
+                <li class="dashboard-alert-list__item">
+                  <div
+                    class="dashboard-alert-list__icon"
+                    [class]="'dashboard-alert-list__icon--' + alert.severity"
+                  >
+                    <span nz-icon nzType="warning" nzTheme="fill"></span>
+                  </div>
+                  <div class="dashboard-alert-list__body">
+                    <div class="dashboard-alert-list__top">
+                      <strong>{{ alert.title }}</strong>
+                      <nz-tag [nzColor]="alertSeverityColor[alert.severity]">
+                        {{ alertSeverityLabel(alert.severity) }}
+                      </nz-tag>
+                    </div>
+                    <p class="dashboard-alert-list__desc">{{ alert.description }}</p>
+                    <span class="dashboard-alert-list__time">
+                      {{ alert.occurred_at | date: 'd MMM yyyy HH:mm' : '' : 'id' }}
+                    </span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 5: Activity -->
+    <div nz-row [nzGutter]="[16, 16]" class="dashboard__row">
+      <div nz-col [nzXs]="24" [nzLg]="14">
+        <div class="dashboard-card">
+          <div class="dashboard-card__header">
+            <div>
+              <h3 class="dashboard-card__title">Tire Visual Check Terbaru</h3>
+              <p class="dashboard-card__subtitle">Aktivitas inspeksi ban terkini</p>
+            </div>
+          </div>
+          @if (isLoading()) {
+            <nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 6 }" />
+          } @else if (recentInspections().length === 0) {
+            <nz-empty nzNotFoundContent="Belum ada TVC" />
+          } @else {
+            <div class="dashboard-table-wrap">
+              <nz-table
+                #inspectionTable
+                [nzData]="recentInspections()"
+                [nzShowPagination]="false"
+                nzSize="middle"
+              >
+                <thead>
+                  <tr>
+                    <th>No. MT</th>
+                    <th>Perusahaan</th>
+                    <th>Terminal</th>
+                    <th>Status</th>
+                    <th>Tanggal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of inspectionTable.data; track row.id) {
+                    <tr>
+                      <td>
+                        <a [routerLink]="['/tire-visual-check', row.id]">
+                          <strong>{{ row.mt_number }}</strong>
+                        </a>
+                      </td>
+                      <td>{{ row.company || '—' }}</td>
+                      <td>{{ row.terminal || '—' }}</td>
+                      <td>
+                        <nz-tag [nzColor]="inspectionStatusColor[row.status] || 'default'">
+                          {{ row.status }}
+                        </nz-tag>
+                      </td>
+                      <td class="dashboard-table__muted">
+                        {{ row.inspected_at | date: 'd MMM yyyy HH:mm' : '' : 'id' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </nz-table>
+            </div>
+          }
+        </div>
+      </div>
+      <div nz-col [nzXs]="24" [nzLg]="10">
+        <div class="dashboard-card">
+          <div class="dashboard-card__header">
+            <div>
+              <h3 class="dashboard-card__title">Top Armada Ban Kritis</h3>
+              <p class="dashboard-card__subtitle">Tread depth terendah</p>
+            </div>
+          </div>
+          @if (isLoading()) {
+            <nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 5 }" />
+          } @else if (criticalFleets().length === 0) {
+            <nz-empty nzNotFoundContent="Belum ada data tread" />
+          } @else {
+            <ul class="dashboard-critical-list">
+              @for (fleet of criticalFleets(); track fleet.mt_number) {
+                <li class="dashboard-critical-list__item">
+                  <div class="dashboard-critical-list__rank">{{ fleet.rank }}</div>
+                  <div class="dashboard-critical-list__body">
+                    <div class="dashboard-critical-list__top">
+                      <strong>{{ fleet.mt_number }}</strong>
+                      <nz-tag [nzColor]="criticalSeverityColor[fleet.severity]">
+                        {{ fleet.min_tread_mm }} mm
+                      </nz-tag>
+                    </div>
+                    <nz-progress
+                      [nzPercent]="Math.min((fleet.min_tread_mm / 8) * 100, 100)"
+                      [nzShowInfo]="false"
+                      [nzStrokeColor]="
+                        fleet.severity === 'error'
+                          ? 'var(--destructive)'
+                          : fleet.severity === 'warning'
+                            ? 'var(--warning)'
+                            : 'var(--primary)'
+                      "
+                      nzSize="small"
+                    />
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 6: Pipeline Footer -->
+    <div nz-row [nzGutter]="[16, 16]" class="dashboard__row dashboard__row--last">
+      @if (isLoading()) {
+        @for (_ of [1, 2, 3, 4]; track $index) {
+          <div nz-col [nzXs]="12" [nzSm]="12" [nzLg]="6">
+            <nz-skeleton
+              class="dashboard-pipeline-skeleton"
+              [nzActive]="true"
+              [nzParagraph]="{ rows: 2 }"
+            />
+          </div>
+        }
+      } @else {
+        @for (metric of pipelineMetrics(); track metric.key) {
+          <div nz-col [nzXs]="12" [nzSm]="12" [nzLg]="6">
+            <div class="dashboard-pipeline-card">
+              <div class="dashboard-pipeline-card__header">
+                <span
+                  class="dashboard-pipeline-card__icon"
+                  [style.background]="'color-mix(in srgb, ' + metric.color + ' 12%, var(--card))'"
+                  [style.color]="metric.color"
+                >
+                  <span nz-icon [nzType]="metric.icon" nzTheme="outline"></span>
+                </span>
+                <span class="dashboard-pipeline-card__value">{{ metric.value }}</span>
+              </div>
+              <span class="dashboard-pipeline-card__label">{{ metric.label }}</span>
+              <div class="dashboard-pipeline-card__bar">
+                <div
+                  class="dashboard-pipeline-card__fill"
+                  [style.width.%]="metric.percent"
+                  [style.background]="metric.color"
+                ></div>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

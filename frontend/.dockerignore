@@ -1,0 +1,14 @@
+node_modules
+.angular
+.git
+.gitignore
+dist
+coverage
+*.log
+.env
+.env.*
+docs
+**/*.md
+!README.md
+.vscode
+.husky

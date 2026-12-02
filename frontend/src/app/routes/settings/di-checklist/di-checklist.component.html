@@ -1,0 +1,239 @@
+<page-header title="Checklist DI" />
+
+<div nz-row [nzGutter]="16" class="checklist-page">
+  @if (canCreate()) {
+    <div nz-col [nzXs]="24" [nzLg]="8">
+      <nz-card nzTitle="Tambah Item Checklist" class="checklist-page__form-card">
+        <form nz-form [formGroup]="addForm" (ngSubmit)="submitAdd()" nzLayout="vertical">
+          <nz-form-item>
+            <nz-form-label nzRequired>Kategori</nz-form-label>
+            <nz-form-control nzErrorTip="Kategori wajib diisi">
+              <input
+                nz-input
+                formControlName="category"
+                placeholder="A. RUANG KEMUDI"
+                [attr.list]="'di-category-list'"
+              />
+              <datalist id="di-category-list">
+                @for (category of categoryOptions(); track category) {
+                  <option [value]="category"></option>
+                }
+              </datalist>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzRequired>Nama Item</nz-form-label>
+            <nz-form-control nzErrorTip="Nama item wajib diisi">
+              <input nz-input formControlName="name" placeholder="Contoh: Tekanan Udara" />
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>Deskripsi</nz-form-label>
+            <nz-form-control>
+              <textarea
+                nz-input
+                formControlName="description"
+                rows="3"
+                placeholder="Instruksi pemeriksaan"
+              ></textarea>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>Group Type</nz-form-label>
+            <nz-form-control>
+              <input
+                nz-input
+                formControlName="group_type"
+                placeholder="Brake System, Pneumatic..."
+                [attr.list]="'di-group-type-list'"
+              />
+              <datalist id="di-group-type-list">
+                @for (groupType of groupTypeOptions(); track groupType) {
+                  <option [value]="groupType"></option>
+                }
+              </datalist>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-control>
+              <label nz-checkbox formControlName="is_critical">Critical Item (NOK = NO GO)</label>
+            </nz-form-control>
+          </nz-form-item>
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            class="checklist-page__submit-btn"
+            [nzLoading]="createMutation.isPending()"
+          >
+            + Tambah Item
+          </button>
+        </form>
+      </nz-card>
+    </div>
+  }
+
+  <div nz-col [nzXs]="24" [nzLg]="canCreate() ? 16 : 24">
+    <nz-card class="checklist-page__list-card">
+      <div class="checklist-page__list-header">
+        <div>
+          <h3 class="checklist-page__list-title">Daftar Checklist Daily Inspection</h3>
+          <p class="checklist-page__list-subtitle">
+            Item-item ini muncul di form Daily Inspection saat Inspector mengisi.
+          </p>
+        </div>
+        <div class="checklist-page__stats">
+          <nz-tag>{{ totalCount() }} item</nz-tag>
+          <nz-tag nzColor="error">{{ criticalCount() }} critical</nz-tag>
+        </div>
+      </div>
+
+      <div class="checklist-page__filters">
+        <input
+          nz-input
+          placeholder="Cari ID / nama item / kategori..."
+          [ngModel]="filterQ()"
+          (ngModelChange)="filterQ.set($event)"
+        />
+        <nz-select
+          class="checklist-page__filter-select"
+          nzAllowClear
+          nzPlaceHolder="Semua Group Type"
+          [ngModel]="filterGroupType()"
+          (ngModelChange)="filterGroupType.set($event)"
+        >
+          @for (groupType of groupTypeOptions(); track groupType) {
+            <nz-option [nzValue]="groupType" [nzLabel]="groupType" />
+          }
+        </nz-select>
+        <nz-select
+          class="checklist-page__filter-select"
+          nzAllowClear
+          nzPlaceHolder="Semua Tingkat"
+          [ngModel]="filterCritical()"
+          (ngModelChange)="filterCritical.set($event)"
+        >
+          <nz-option [nzValue]="true" nzLabel="Critical saja" />
+          <nz-option [nzValue]="false" nzLabel="Non-critical" />
+        </nz-select>
+        <label
+          nz-checkbox
+          [ngModel]="filterShowInactive()"
+          (ngModelChange)="filterShowInactive.set($event)"
+        >
+          Tampil yang non-aktif
+        </label>
+        <button nz-button nzType="primary" (click)="applyFilters()">Filter</button>
+        <button nz-button (click)="resetFilters()">Reset</button>
+      </div>
+
+      <nz-spin [nzSpinning]="itemsQuery.isPending()">
+        @if (itemsQuery.isError()) {
+          <nz-alert
+            nzType="error"
+            nzMessage="Gagal memuat data checklist"
+            [nzDescription]="listErrorMessage()"
+            nzShowIcon
+          />
+        } @else if (itemsQuery.isSuccess() && groupedItems().length === 0) {
+          <nz-empty [nzNotFoundContent]="emptyListMessage()" />
+        } @else {
+          @for (group of groupedItems(); track group.category) {
+            <div class="checklist-page__group">
+              <h4 class="checklist-page__group-title">{{ group.category }}</h4>
+              <div class="checklist-page__group-list">
+                @for (item of group.list; track item.id) {
+                  <div
+                    class="checklist-page__item-row"
+                    [class.checklist-page__item-row--inactive]="!item.is_active"
+                  >
+                    <div class="checklist-page__item-main">
+                      <div class="checklist-page__item-head">
+                        <span class="checklist-page__item-code">{{ item.item_code }}</span>
+                        <span class="checklist-page__item-name">{{ item.name }}</span>
+                        @if (item.is_critical) {
+                          <nz-tag nzColor="error">CRITICAL</nz-tag>
+                        }
+                        @if (!item.is_active) {
+                          <nz-tag>NONAKTIF</nz-tag>
+                        }
+                      </div>
+                      @if (item.description) {
+                        <p class="checklist-page__item-desc">{{ item.description }}</p>
+                      }
+                      @if (item.group_type) {
+                        <span class="checklist-page__item-meta">{{ item.group_type }}</span>
+                      }
+                    </div>
+                    <div class="checklist-page__item-actions">
+                      @if (canUpdate() && item.is_active) {
+                        <button nz-button nzType="link" nzSize="small" (click)="openEdit(item)">
+                          Edit
+                        </button>
+                      }
+                      @if (canDelete() && item.is_active) {
+                        <button
+                          nz-button
+                          nzType="link"
+                          nzDanger
+                          nzSize="small"
+                          nz-popconfirm
+                          nzPopconfirmTitle="Nonaktifkan item ini?"
+                          (nzOnConfirm)="remove(item)"
+                        >
+                          Hapus
+                        </button>
+                      }
+                      @if (canUpdate() && !item.is_active) {
+                        <button nz-button nzType="link" nzSize="small" (click)="restore(item)">
+                          Pulihkan
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+      </nz-spin>
+    </nz-card>
+  </div>
+</div>
+
+<nz-modal
+  [nzVisible]="editModalVisible()"
+  nzTitle="Edit Item Checklist"
+  (nzVisibleChange)="editModalVisible.set($event)"
+  (nzOnCancel)="editModalVisible.set(false)"
+  (nzOnOk)="submitEdit()"
+  [nzOkLoading]="updateMutation.isPending()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="editForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Kategori</nz-form-label>
+        <nz-form-control><input nz-input formControlName="category" /></nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Nama</nz-form-label>
+        <nz-form-control><input nz-input formControlName="name" /></nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Deskripsi</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input formControlName="description" rows="2"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Group Type</nz-form-label>
+        <nz-form-control><input nz-input formControlName="group_type" /></nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-control>
+          <label nz-checkbox formControlName="is_critical">Critical Item</label>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

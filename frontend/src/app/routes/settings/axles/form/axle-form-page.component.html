@@ -1,0 +1,169 @@
+<page-header title="Edit Konfigurasi Axle" />
+
+<nz-spin [nzSpinning]="axleQuery.isPending()">
+  @if (axle; as item) {
+    @if (item.vehicle_count > 0) {
+      <nz-alert
+        nzType="warning"
+        nzShowIcon
+        class="axle-form-page__warning"
+        [nzMessage]="'Konfigurasi ini digunakan oleh ' + item.vehicle_count + ' armada'"
+        nzDescription="Mengubah jumlah/tipe sumbu akan otomatis regenerate posisi ban. Posisi ban yang sudah terpasang di armada bisa jadi tidak match dengan konfigurasi baru."
+      />
+    }
+
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzXs]="24" [nzLg]="16">
+        <nz-card class="lintas-form-card" [nzTitle]="'Edit Konfigurasi Axle: ' + item.code">
+          <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+            <div nz-row [nzGutter]="16">
+              <div nz-col [nzSpan]="12">
+                <nz-form-item>
+                  <nz-form-label nzRequired>Kode Sumbu</nz-form-label>
+                  <nz-form-control nzErrorTip="Kode wajib diisi">
+                    <input nz-input formControlName="code" class="axle-form-page__uppercase" />
+                  </nz-form-control>
+                  @if (item.vehicle_count > 0) {
+                    <div class="axle-form-page__hint">
+                      Mengganti kode tidak mengubah relasi armada (menggunakan ID axle).
+                    </div>
+                  }
+                </nz-form-item>
+              </div>
+              <div nz-col [nzSpan]="12">
+                <nz-form-item>
+                  <nz-form-label>Format Sumbu (otomatis)</nz-form-label>
+                  <nz-form-control>
+                    <input
+                      nz-input
+                      [value]="axleFormat"
+                      readonly
+                      class="axle-form-page__readonly"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzSpan]="24">
+                <nz-form-item>
+                  <nz-form-label>Deskripsi</nz-form-label>
+                  <nz-form-control>
+                    <input
+                      nz-input
+                      formControlName="description"
+                      placeholder="Cth: 1-2-2 | Truk 16 KL (10 Roda)"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzSpan]="12">
+                <nz-form-item>
+                  <nz-form-label>Tipe Kendaraan</nz-form-label>
+                  <nz-form-control>
+                    <lintas-select
+                      formControlName="vehicle_type"
+                      [options]="vehicleTypeOptions"
+                      [showSearch]="false"
+                      placeHolder="—"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzSpan]="12">
+                <nz-form-item>
+                  <nz-form-label>Kapasitas (KL)</nz-form-label>
+                  <nz-form-control>
+                    <nz-input-number
+                      formControlName="capacity_kl"
+                      [nzMin]="0"
+                      [nzStep]="0.1"
+                      class="axle-form-page__full-width"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzSpan]="12">
+                <nz-form-item>
+                  <nz-form-label nzRequired>Jumlah Sumbu</nz-form-label>
+                  <nz-form-control>
+                    <input
+                      nz-input
+                      type="number"
+                      formControlName="axle_count"
+                      min="1"
+                      max="10"
+                      class="axle-form-page__axle-count"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzSpan]="12">
+                <nz-form-item>
+                  <nz-form-label>Jumlah Cadangan (CAD)</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input type="number" formControlName="spare_count" min="0" max="5" />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzSpan]="24">
+                <lintas-axle-type-rows
+                  formControlName="axle_types"
+                  [axleCount]="form.controls.axle_count.value"
+                  [editMode]="true"
+                />
+              </div>
+              <div nz-col [nzSpan]="24">
+                <label nz-checkbox formControlName="regenerate_positions">
+                  <span class="axle-form-page__regenerate-title">Regenerate semua posisi ban</span>
+                </label>
+                <div class="axle-form-page__regenerate-desc">
+                  Jika dicentang, semua posisi (utama + cadangan) akan dibangun ulang dari awal
+                  sesuai konfigurasi. Posisi tambahan yang dibuat lewat menu "Posisi Khusus" akan
+                  hilang. Bila tidak dicentang, hanya posisi cadangan (CAD) yang diregenerate;
+                  posisi utama dipertahankan kecuali jumlah/tipe sumbu berubah.
+                </div>
+              </div>
+            </div>
+            <div class="lintas-form-card__actions">
+              <button nz-button type="button" (click)="cancel()">Batal</button>
+              <button
+                nz-button
+                nzType="primary"
+                type="submit"
+                [nzLoading]="saveMutation.isPending()"
+              >
+                Simpan Perubahan
+              </button>
+            </div>
+          </form>
+        </nz-card>
+      </div>
+
+      <div nz-col [nzXs]="24" [nzLg]="8">
+        <nz-card nzTitle="Posisi Saat Ini">
+          <p class="axle-form-page__position-summary">
+            Total {{ item.tire_positions.length }} posisi ({{ countPrimary() }} utama +
+            {{ countSpare() }} cadangan)
+          </p>
+          <div class="axle-form-page__position-badges">
+            @for (pos of item.tire_positions; track pos.name) {
+              <span
+                class="axle-form-page__position-badge"
+                [class.axle-form-page__position-badge--spare]="isSpareType(pos.type)"
+              >
+                {{ pos.name }}
+              </span>
+            }
+          </div>
+          <button
+            nz-button
+            nzType="link"
+            class="axle-form-page__detail-link"
+            (click)="openDetail()"
+          >
+            Lihat Detail Visual →
+          </button>
+        </nz-card>
+      </div>
+    </div>
+  }
+</nz-spin>

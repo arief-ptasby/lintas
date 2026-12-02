@@ -1,0 +1,10 @@
+<page-header title="Master Perusahaan" />
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  searchPlaceholder="Cari kode / nama perusahaan..."
+  (action)="onTableAction($event)"
+/>

@@ -1,0 +1,17 @@
+<nz-result
+  nzStatus="success"
+  [nzTitle]="title"
+  [nzSubTitle]="'An activation email has been sent to your inbox. The link is valid for 24 hours. Please check your email and click the link to activate your account.'"
+>
+  <ng-template #title>
+    <div class="title" style="font-size: 20px">
+      Your account {{ email }} was registered successfully
+    </div>
+  </ng-template>
+  <div nz-result-extra>
+    <button (click)="msg.success('email')" nz-button nzSize="large" [nzType]="'primary'">
+      Check Email
+    </button>
+    <button routerLink="/" nz-button nzSize="large">Back to Home</button>
+  </div>
+</nz-result>

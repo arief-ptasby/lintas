@@ -1,0 +1,10 @@
+<page-header title="Users" />
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  searchPlaceholder="Search users..."
+  (action)="onTableAction($event)"
+/>

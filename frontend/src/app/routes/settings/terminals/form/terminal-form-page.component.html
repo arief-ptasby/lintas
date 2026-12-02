@@ -1,0 +1,45 @@
+<page-header [title]="isEdit() ? 'Edit Terminal' : 'Tambah Terminal'" />
+
+<nz-card class="lintas-form-card">
+  <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+    <nz-form-item>
+      <nz-form-label nzRequired>Terminal Code</nz-form-label>
+      <nz-form-control nzErrorTip="Terminal code wajib diisi">
+        <input nz-input formControlName="code" placeholder="Contoh: TERMINAL MEDAN" />
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label nzRequired>Nama Terminal</nz-form-label>
+      <nz-form-control nzErrorTip="Nama terminal wajib diisi">
+        <input nz-input formControlName="name" placeholder="Contoh: Terminal Medan Group" />
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label nzRequired>Regional</nz-form-label>
+      <nz-form-control nzErrorTip="Regional wajib dipilih">
+        <lintas-select
+          formControlName="regional_id"
+          [options]="regionalOptions"
+          placeHolder="Pilih regional"
+        />
+      </nz-form-control>
+    </nz-form-item>
+
+    @if (isEdit()) {
+      <nz-form-item>
+        <nz-form-control>
+          <label nz-checkbox formControlName="is_active">Aktif</label>
+        </nz-form-control>
+      </nz-form-item>
+    }
+
+    <div class="lintas-form-card__actions">
+      <button nz-button nzType="primary" type="submit" [nzLoading]="saveMutation.isPending()">
+        Simpan Terminal
+      </button>
+      <button nz-button type="button" class="ml-sm" (click)="cancel()">Batal</button>
+    </div>
+  </form>
+</nz-card>

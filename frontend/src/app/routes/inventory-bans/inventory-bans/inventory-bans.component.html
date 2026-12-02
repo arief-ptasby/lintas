@@ -1,0 +1,71 @@
+<page-header title="Data Ban" />
+
+<lintas-table-filters-card
+  [visible]="filtersVisible()"
+  (apply)="applyFilters()"
+  (reset)="resetFilters()"
+>
+  <div nz-row [nzGutter]="16">
+    <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+      <label class="inventory-bans__filter-label">Status</label>
+      <nz-select
+        class="inventory-bans__filter-control"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        nzAllowClear
+        nzPlaceHolder="Semua status"
+      >
+        @for (option of statusOptions; track option.value) {
+          <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+        }
+      </nz-select>
+    </div>
+    <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+      <label class="inventory-bans__filter-label">Kondisi</label>
+      <nz-select
+        class="inventory-bans__filter-control"
+        [ngModel]="conditionFilter()"
+        (ngModelChange)="conditionFilter.set($event)"
+        nzAllowClear
+        nzPlaceHolder="Semua kondisi"
+      >
+        @for (option of conditionOptions; track option.value) {
+          <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+        }
+      </nz-select>
+    </div>
+    <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+      <label class="inventory-bans__filter-label">ID MT</label>
+      <input
+        nz-input
+        class="inventory-bans__filter-control"
+        [ngModel]="fleetCodeFilter()"
+        (ngModelChange)="fleetCodeFilter.set($event)"
+        placeholder="MT-001"
+      />
+    </div>
+    <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+      <label class="inventory-bans__filter-label">Posisi</label>
+      <input
+        nz-input
+        class="inventory-bans__filter-control"
+        [ngModel]="tirePositionFilter()"
+        (ngModelChange)="tirePositionFilter.set($event)"
+        placeholder="1L"
+      />
+    </div>
+  </div>
+</lintas-table-filters-card>
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  [extraQuery]="filterQuery()"
+  [hasFilters]="true"
+  [filtersVisible]="filtersVisible()"
+  (filtersVisibleChange)="onFiltersVisibleChange($event)"
+  searchPlaceholder="Cari no seri / embos / merk / ID MT..."
+  (action)="onTableAction($event)"
+/>

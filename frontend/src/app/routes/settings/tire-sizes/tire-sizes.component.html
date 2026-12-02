@@ -1,0 +1,106 @@
+<page-header title="Ukuran Ban" />
+
+<div class="tire-sizes__toolbar mb-md">
+  <label
+    nz-checkbox
+    [ngModel]="filterShowInactive()"
+    (ngModelChange)="filterShowInactive.set($event)"
+  >
+    Tampilkan nonaktif
+  </label>
+</div>
+
+@if (canCreate()) {
+  <nz-card nzTitle="Tambah Ukuran Ban" class="mb-md">
+    <form nz-form [formGroup]="addForm" (ngSubmit)="submitAdd()" nzLayout="inline">
+      <nz-form-item>
+        <nz-form-control nzErrorTip="Wajib">
+          <input nz-input formControlName="dimension" placeholder="Dimensi (contoh: 295/80R22.5)" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-control>
+          <input nz-input formControlName="notes" placeholder="Catatan" />
+        </nz-form-control>
+      </nz-form-item>
+      <button nz-button nzType="primary" type="submit" [nzLoading]="createMutation.isPending()">
+        Tambah
+      </button>
+    </form>
+  </nz-card>
+}
+
+<nz-spin [nzSpinning]="sizesQuery.isPending()">
+  <nz-table [nzData]="sizes()" [nzShowPagination]="false">
+    <thead>
+      <tr>
+        <th>Kode</th>
+        <th>Dimensi</th>
+        <th>Catatan</th>
+        <th>Status</th>
+        <th nzWidth="140px">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of sizes(); track item.id) {
+        <tr [class.text-secondary]="!item.is_active">
+          <td>{{ item.size_code }}</td>
+          <td>{{ item.dimension }}</td>
+          <td>{{ item.notes ?? '-' }}</td>
+          <td>
+            <nz-tag [nzColor]="item.is_active ? 'success' : 'default'">
+              {{ item.is_active ? 'Aktif' : 'Nonaktif' }}
+            </nz-tag>
+          </td>
+          <td>
+            @if (canUpdate() && item.is_active) {
+              <button nz-button nzType="link" nzSize="small" (click)="openEdit(item)">Edit</button>
+            }
+            @if (canDelete() && item.is_active) {
+              <button
+                nz-button
+                nzType="link"
+                nzDanger
+                nzSize="small"
+                nz-popconfirm
+                nzPopconfirmTitle="Hapus?"
+                (nzOnConfirm)="remove(item)"
+              >
+                Hapus
+              </button>
+            }
+            @if (canUpdate() && !item.is_active) {
+              <button nz-button nzType="link" nzSize="small" (click)="restore(item)">
+                Pulihkan
+              </button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-spin>
+
+<nz-modal
+  [nzVisible]="editModalVisible()"
+  nzTitle="Edit Ukuran Ban"
+  (nzVisibleChange)="editModalVisible.set($event)"
+  (nzOnCancel)="editModalVisible.set(false)"
+  (nzOnOk)="submitEdit()"
+  [nzOkLoading]="updateMutation.isPending()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="editForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Dimensi</nz-form-label>
+        <nz-form-control><input nz-input formControlName="dimension" /></nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Catatan</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input formControlName="notes" rows="2"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

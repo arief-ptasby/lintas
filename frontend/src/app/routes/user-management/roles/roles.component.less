@@ -1,0 +1,23 @@
+.roles-page__layout {
+  align-items: stretch;
+
+  > [nz-col] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+:host ::ng-deep .roles-page__selected-cell {
+  border-left: 3px solid var(--primary);
+  font-weight: 600;
+  background: var(--accent);
+}
+
+@media (max-width: 991px) {
+  .roles-page__layout {
+    > [nz-col] {
+      margin-bottom: 12px;
+    }
+  }
+}

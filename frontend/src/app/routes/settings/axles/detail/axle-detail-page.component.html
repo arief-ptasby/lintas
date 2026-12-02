@@ -1,0 +1,149 @@
+<nz-spin [nzSpinning]="axleQuery.isPending()">
+  @if (axle; as item) {
+    <div class="axle-detail-page__header">
+      <button nz-button nzType="link" (click)="back()">
+        <span nz-icon nzType="arrow-left"></span>
+        Kembali
+      </button>
+      @if (canUpdate()) {
+        <button nz-button nzType="primary" (click)="edit()">
+          <span nz-icon nzType="edit"></span>
+          Edit Konfigurasi
+        </button>
+      }
+    </div>
+
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzXs]="24" [nzLg]="8">
+        <nz-card nzTitle="Spesifikasi Sumbu">
+          <div class="axle-detail-page__spec">
+            <div class="axle-detail-page__spec-row">
+              <span>Kode</span>
+              <strong>{{ item.code }}</strong>
+            </div>
+            <div class="axle-detail-page__spec-row">
+              <span>Ban</span>
+              <strong>{{ item.tire_count }} Ban</strong>
+            </div>
+            <div class="axle-detail-page__spec-row">
+              <span>Sumbu</span>
+              <strong>{{ item.axle_count }} Sumbu</strong>
+            </div>
+          </div>
+
+          <lintas-axle-chassis-visual
+            [axleTypes]="item.axle_types"
+            [tirePositions]="item.tire_positions"
+            [code]="item.code"
+          />
+        </nz-card>
+      </div>
+
+      <div nz-col [nzXs]="24" [nzLg]="16">
+        <nz-card>
+          <div class="axle-detail-page__positions-header">
+            <h3>Posisi Ban</h3>
+            @if (canUpdate()) {
+              <button nz-button nzType="primary" (click)="openPositionModal()">
+                <span nz-icon nzType="plus"></span>
+                Posisi Khusus
+              </button>
+            }
+          </div>
+
+          <nz-table [nzData]="item.tire_positions" [nzShowPagination]="false" nzSize="middle">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th nzWidth="160px" class="text-center">Tipe</th>
+                @if (canUpdate()) {
+                  <th nzWidth="80px" class="text-center">Aksi</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (pos of item.tire_positions; track pos.name) {
+                <tr>
+                  <td class="axle-detail-page__position-name">{{ pos.name }}</td>
+                  <td class="text-center">
+                    @if (isSpareType(pos.type)) {
+                      <nz-tag nzColor="gold">Cadangan</nz-tag>
+                    } @else {
+                      <nz-tag>Utama</nz-tag>
+                    }
+                  </td>
+                  @if (canUpdate()) {
+                    <td class="text-center">
+                      <button
+                        nz-button
+                        nzType="text"
+                        nzDanger
+                        nzSize="small"
+                        nz-popconfirm
+                        [nzPopconfirmTitle]="'Hapus posisi ' + pos.name + '?'"
+                        (nzOnConfirm)="removePosition(pos.name)"
+                      >
+                        <span nz-icon nzType="delete"></span>
+                      </button>
+                    </td>
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="canUpdate() ? 3 : 2" class="text-center">
+                    Belum ada posisi ban.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        </nz-card>
+      </div>
+    </div>
+  }
+</nz-spin>
+
+<nz-modal
+  [(nzVisible)]="positionModalVisible"
+  nzTitle="Tambah Posisi Khusus"
+  [nzFooter]="null"
+  (nzOnCancel)="closePositionModal()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="positionForm" (ngSubmit)="submitPosition()" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Nama Posisi</nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            formControlName="name"
+            placeholder="Cth: CADANGAN 1"
+            class="axle-detail-page__uppercase"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Tipe Posisi</nz-form-label>
+        <nz-form-control>
+          <lintas-select
+            formControlName="type"
+            [options]="positionTypeOptions"
+            [showSearch]="false"
+            placeHolder="Pilih tipe"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <div class="axle-detail-page__modal-actions">
+        <button nz-button type="button" (click)="closePositionModal()">Batal</button>
+        <button
+          nz-button
+          nzType="primary"
+          type="submit"
+          [nzLoading]="addPositionMutation.isPending()"
+        >
+          Simpan
+        </button>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

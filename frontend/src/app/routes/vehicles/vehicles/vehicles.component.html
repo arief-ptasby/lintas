@@ -1,0 +1,10 @@
+<page-header title="Armada" />
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  searchPlaceholder="Cari kode armada / nomor polisi..."
+  (action)="onTableAction($event)"
+/>

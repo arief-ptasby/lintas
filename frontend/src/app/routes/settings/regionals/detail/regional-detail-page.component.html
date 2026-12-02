@@ -1,0 +1,72 @@
+<page-header [title]="regional?.name ?? 'Detail Regional'" [extra]="headerActions() ?? null">
+  <nav class="regional-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/regionals">Regional</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate()) {
+      <button nz-button nzType="primary" (click)="edit()">Edit Regional</button>
+    }
+
+    @if (canDelete()) {
+      <button
+        nz-button
+        nzDanger
+        [disabled]="(regional?.user_count ?? 0) > 0"
+        nz-tooltip
+        [nzTooltipTitle]="
+          (regional?.user_count ?? 0) > 0 ? 'Regional masih digunakan oleh user' : 'Hapus regional'
+        "
+        nz-popconfirm
+        nzPopconfirmTitle="Hapus regional ini?"
+        (nzOnConfirm)="remove()"
+      >
+        Hapus
+      </button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="regionalQuery.isPending()">
+  @if (regional; as item) {
+    <div class="regional-detail__intro">
+      <p class="regional-detail__code">
+        Regional Code: <strong>{{ item.code }}</strong>
+      </p>
+    </div>
+
+    <div nz-row [nzGutter]="16" class="regional-detail__stats">
+      <div nz-col [nzXs]="24" [nzMd]="8">
+        <nz-card nzTitle="Jumlah Terminal">
+          <p class="regional-detail__stat-value">{{ item.terminal_count }}</p>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzMd]="8">
+        <nz-card nzTitle="Armada Terdaftar">
+          <p class="regional-detail__stat-value">{{ item.fleet_count }}</p>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzMd]="8">
+        <nz-card nzTitle="User Terdaftar">
+          <p class="regional-detail__stat-value">{{ item.user_count }}</p>
+        </nz-card>
+      </div>
+    </div>
+
+    <nz-card nzTitle="Daftar Terminal" class="regional-detail__terminals">
+      @if (item.terminals.length > 0) {
+        <div class="regional-detail__terminal-list">
+          @for (terminal of item.terminals; track terminal.id) {
+            <nz-tag>{{ terminal.name }}</nz-tag>
+          }
+        </div>
+      } @else {
+        <p class="text-secondary">Belum ada terminal terdaftar di regional ini.</p>
+      }
+    </nz-card>
+
+    <button nz-button class="mt-md" (click)="back()">Kembali</button>
+  }
+</nz-spin>

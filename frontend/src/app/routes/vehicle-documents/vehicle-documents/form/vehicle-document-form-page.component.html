@@ -1,0 +1,257 @@
+<page-header [title]="isEdit() ? 'Edit Dokumen Kendaraan' : 'Tambah Dokumen Kendaraan'" />
+
+<nz-card class="lintas-form-card vehicle-doc-form">
+  <p class="vehicle-doc-form__intro">
+    Pilih armada dahulu, info detail akan tampil otomatis. Lalu lengkapi data dokumen legalitas.
+  </p>
+
+  <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+    <nz-card nzTitle="1. Pilih Armada" class="vehicle-doc-form__step-card">
+      <nz-form-item>
+        <nz-form-label nzRequired>Kendaraan (Fleet Code)</nz-form-label>
+        <nz-form-control nzErrorTip="Kendaraan wajib dipilih">
+          <lintas-select
+            formControlName="vehicle_id"
+            [options]="vehicleOptions"
+            placeHolder="Pilih kendaraan"
+            [allowClear]="!isEdit()"
+          />
+        </nz-form-control>
+      </nz-form-item>
+
+      @if (availableVehiclesEmpty()) {
+        <nz-alert
+          nzType="warning"
+          nzShowIcon
+          nzMessage="Semua armada sudah memiliki dokumen legalitas. Tambahkan armada baru terlebih dahulu di menu Data Armada."
+        />
+      }
+    </nz-card>
+
+    @if (selectedVehicle(); as vehicle) {
+      <nz-card nzTitle="Info Detail Armada" class="vehicle-doc-form__info-card">
+        <p class="vehicle-doc-form__info-note">
+          Field di bawah hanya tampilan; untuk mengubahnya, edit di menu Data Armada.
+        </p>
+        <div nz-row [nzGutter]="[16, 16]">
+          <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+            <div class="vehicle-doc-form__info-field">
+              <span class="vehicle-doc-form__info-label">Fleet Code</span>
+              <span>{{ vehicle.fleet_code }}</span>
+            </div>
+          </div>
+          <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+            <div class="vehicle-doc-form__info-field">
+              <span class="vehicle-doc-form__info-label">Nomor Polisi</span>
+              <span>{{ vehicle.plate_number }}</span>
+            </div>
+          </div>
+          <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+            <div class="vehicle-doc-form__info-field">
+              <span class="vehicle-doc-form__info-label">Regional</span>
+              <span>{{ vehicleRegionalLabel(vehicle) }}</span>
+            </div>
+          </div>
+          <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+            <div class="vehicle-doc-form__info-field">
+              <span class="vehicle-doc-form__info-label">Terminal</span>
+              <span>{{ vehicleTerminalLabel(vehicle) }}</span>
+            </div>
+          </div>
+          <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+            <div class="vehicle-doc-form__info-field">
+              <span class="vehicle-doc-form__info-label">Status</span>
+              <span>{{ vehicleStatusLabel(vehicle) }}</span>
+            </div>
+          </div>
+        </div>
+      </nz-card>
+    }
+
+    @if (showDocumentFields()) {
+      <nz-card nzTitle="2. Lengkapi Dokumen Legalitas" class="vehicle-doc-form__step-card">
+        <div nz-row [nzGutter]="16">
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Merek</nz-form-label>
+              <nz-form-control><input nz-input formControlName="brand" /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Tahun</nz-form-label>
+              <nz-form-control><input nz-input formControlName="year" /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Tipe Kendaraan</nz-form-label>
+              <nz-form-control><input nz-input formControlName="vehicle_type" /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Tahun Pembuatan Tangki</nz-form-label>
+              <nz-form-control
+                ><input nz-input formControlName="tank_manufacture_year"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>No. Rangka</nz-form-label>
+              <nz-form-control><input nz-input formControlName="chassis_number" /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>No. Mesin</nz-form-label>
+              <nz-form-control><input nz-input formControlName="engine_number" /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Jenis BBM</nz-form-label>
+              <nz-form-control><input nz-input formControlName="fuel_type" /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>No. Izin B3</nz-form-label>
+              <nz-form-control
+                ><input nz-input formControlName="hazmat_permit_number"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Sertifikat Bejana Tekan</nz-form-label>
+              <nz-form-control
+                ><input nz-input formControlName="pressure_vessel_certificate"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Sertifikat PSV</nz-form-label>
+              <nz-form-control
+                ><input nz-input formControlName="psv_certificate"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>STNK Berlaku Sampai</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="stnk_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Keur Tangki</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="tank_keur_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Keur Head</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="head_keur_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Disnaker Tangki</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="tank_disnaker_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Tangki Berlaku</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="tank_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>COI Tangki</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="tank_coi_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>B3 Berlaku</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="hazmat_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Migas Berlaku</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="migas_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>PSV Berlaku</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="psv_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>COI PSV</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="psv_coi_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>Head Truck Berlaku</nz-form-label>
+              <nz-form-control
+                ><nz-date-picker formControlName="head_truck_expires_at" class="w-100"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+
+          @if (isEdit()) {
+            <div nz-col [nzSpan]="8">
+              <nz-form-item>
+                <nz-form-control>
+                  <label nz-checkbox formControlName="is_active">Aktif</label>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          }
+        </div>
+
+        <div class="lintas-form-card__actions">
+          <button nz-button nzType="primary" type="submit" [nzLoading]="saveMutation.isPending()">
+            Simpan
+          </button>
+          <button nz-button type="button" class="ml-sm" (click)="cancel()">Batal</button>
+        </div>
+      </nz-card>
+    } @else if (!isEdit()) {
+      <nz-empty
+        class="vehicle-doc-form__empty"
+        nzNotFoundContent="Pilih armada terlebih dahulu untuk melengkapi dokumen legalitas"
+      />
+    }
+  </form>
+</nz-card>

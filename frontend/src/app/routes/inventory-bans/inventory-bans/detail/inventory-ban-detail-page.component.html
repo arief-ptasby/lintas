@@ -1,0 +1,136 @@
+<page-header [title]="ban?.serial_number ?? 'Detail Ban'" [extra]="headerActions() ?? null">
+  <nav class="inventory-ban-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/inventory-ban">Data Ban</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate()) {
+      <button nz-button nzType="primary" (click)="edit()">Edit Ban</button>
+    }
+
+    @if (canDelete()) {
+      <button
+        nz-button
+        nzDanger
+        nz-popconfirm
+        nzPopconfirmTitle="Hapus ban ini?"
+        (nzOnConfirm)="remove()"
+      >
+        Hapus
+      </button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="banQuery.isPending()">
+  @if (ban; as item) {
+    <div class="inventory-ban-detail__badges">
+      <nz-tag [nzColor]="statusColor(item.status)">{{ tireStatusLabel(item.status) }}</nz-tag>
+      <nz-tag>Kondisi: {{ item.condition }}</nz-tag>
+    </div>
+
+    <p class="inventory-ban-detail__subtitle">
+      {{ item.brand }} | {{ item.tire_size.dimension }} | Embos: {{ item.emboss_number }}
+    </p>
+
+    <div nz-row [nzGutter]="16" class="mb-md">
+      <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+        <nz-card nzSize="small">
+          <div class="inventory-ban-detail__stat-label">KM Kumulatif</div>
+          <div class="inventory-ban-detail__stat-value">{{ item.odometer_km | number }}</div>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+        <nz-card nzSize="small">
+          <div class="inventory-ban-detail__stat-label">Vulkanisir ke-</div>
+          <div class="inventory-ban-detail__stat-value">{{ item.retread_count }}</div>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+        <nz-card nzSize="small">
+          <div class="inventory-ban-detail__stat-label">Regional / Terminal</div>
+          <div class="inventory-ban-detail__stat-value">{{ item.warehouse.regional.name }}</div>
+          <div class="inventory-ban-detail__stat-sub">{{ item.warehouse.terminal.name }}</div>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+        <nz-card nzSize="small">
+          <div class="inventory-ban-detail__stat-label">Terpasang di</div>
+          <div class="inventory-ban-detail__stat-value">
+            @if (item.vehicle) {
+              {{ item.vehicle.fleet_code }} (Pos: {{ item.tire_position ?? '—' }})
+            } @else {
+              — (Gudang)
+            }
+          </div>
+        </nz-card>
+      </div>
+    </div>
+
+    @if (item.actual_rtd_mm != null || item.actual_psi != null || item.last_inspection_at) {
+      <div nz-row [nzGutter]="16" class="mb-md">
+        <div nz-col [nzXs]="24" [nzSm]="8">
+          <nz-card nzSize="small">
+            <div class="inventory-ban-detail__stat-label">RTD Terakhir</div>
+            <div class="inventory-ban-detail__stat-value">
+              {{ item.actual_rtd_mm != null ? item.actual_rtd_mm + ' mm' : '—' }}
+            </div>
+          </nz-card>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="8">
+          <nz-card nzSize="small">
+            <div class="inventory-ban-detail__stat-label">PSI Terakhir</div>
+            <div class="inventory-ban-detail__stat-value">{{ item.actual_psi ?? '—' }}</div>
+          </nz-card>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="8">
+          <nz-card nzSize="small">
+            <div class="inventory-ban-detail__stat-label">Inspeksi Terakhir</div>
+            <div class="inventory-ban-detail__stat-value">
+              {{ item.last_inspection_at ? (item.last_inspection_at | date: 'dd MMM yyyy') : '—' }}
+            </div>
+          </nz-card>
+        </div>
+      </div>
+    }
+
+    <nz-card nzTitle="Riwayat Transaksi Ban">
+      @if (!item.transaction_logs.length) {
+        <p class="inventory-ban-detail__empty">Belum ada riwayat transaksi untuk ban ini.</p>
+      } @else {
+        <nz-table [nzData]="item.transaction_logs" [nzFrontPagination]="false" nzSize="small">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jenis</th>
+              <th>Armada</th>
+              <th>Posisi</th>
+              <th>Odometer</th>
+              <th>User</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of item.transaction_logs; track log.id) {
+              <tr>
+                <td>{{ log.transaction_at | date: 'dd MMM yyyy HH:mm' }}</td>
+                <td>
+                  <nz-tag>{{ log.transaction_type }}</nz-tag>
+                </td>
+                <td>{{ log.vehicle?.fleet_code ?? '—' }}</td>
+                <td>{{ log.tire_position ?? '—' }}</td>
+                <td>{{ log.odometer != null ? (log.odometer | number) + ' KM' : '—' }}</td>
+                <td>{{ log.user_name ?? '—' }}</td>
+                <td>{{ log.notes ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      }
+    </nz-card>
+
+    <button nz-button class="mt-md" (click)="back()">Kembali</button>
+  }
+</nz-spin>

@@ -1,0 +1,148 @@
+<page-header [title]="item?.log_id ?? 'Detail Vulkanisir'" [extra]="headerActions() ?? null">
+  <nav class="vulkanisir-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/vulkanisir">Vulkanisir</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate() && isProses()) {
+      <button nz-button (click)="openEdit()">Edit</button>
+    }
+    @if (canFinish() && isProses()) {
+      <button nz-button nzType="primary" class="ml-sm" (click)="openFinish()">Selesaikan</button>
+    }
+    @if (canCancel() && isProses()) {
+      <button nz-button nzDanger class="ml-sm" (click)="openCancel()">Batalkan</button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="detailQuery.isPending()">
+  @if (item; as data) {
+    <nz-card class="mb-md" nzSize="small">
+      <div class="vulkanisir-detail__summary-top">
+        <nz-tag [nzColor]="statusColor(data.status)">{{ data.status }}</nz-tag>
+        <p class="vulkanisir-detail__subtitle">
+          {{ data.serial_number }} · {{ data.brand }} · {{ data.tire_size_label }}
+        </p>
+      </div>
+
+      <div nz-row [nzGutter]="[16, 16]">
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="vulkanisir-detail__stat">
+            <div class="vulkanisir-detail__stat-label">Emboss Lama</div>
+            <div class="vulkanisir-detail__stat-value">{{ data.emboss_before }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="vulkanisir-detail__stat">
+            <div class="vulkanisir-detail__stat-label">Emboss Baru</div>
+            <div class="vulkanisir-detail__stat-value">{{ data.emboss_after ?? '—' }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="vulkanisir-detail__stat">
+            <div class="vulkanisir-detail__stat-label">Vendor</div>
+            <div class="vulkanisir-detail__stat-value">{{ data.vendor_name }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="vulkanisir-detail__stat">
+            <div class="vulkanisir-detail__stat-label">KM Sebelum</div>
+            <div class="vulkanisir-detail__stat-value">{{ data.odometer_before }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="vulkanisir-detail__stat">
+            <div class="vulkanisir-detail__stat-label">Retread Sebelum</div>
+            <div class="vulkanisir-detail__stat-value">{{ data.retread_count_before }} / 2</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="vulkanisir-detail__stat">
+            <div class="vulkanisir-detail__stat-label">Inspector</div>
+            <div class="vulkanisir-detail__stat-value">{{ data.inspector_name }}</div>
+            <div class="vulkanisir-detail__stat-sub">
+              {{ data.sent_at | date: 'dd MMM yyyy' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </nz-card>
+
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzXs]="24" [nzLg]="14">
+        <nz-card nzTitle="Catatan" class="mb-md" nzSize="small">
+          <p>{{ data.notes || '—' }}</p>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzLg]="10">
+        @if (data.returned_at) {
+          <nz-card nzTitle="Selesai" class="mb-md" nzSize="small">
+            <div>Oleh: {{ data.finished_by ?? '—' }}</div>
+            <div class="vulkanisir-detail__stat-sub">
+              Kembali: {{ data.returned_at | date: 'dd MMM yyyy' }}
+            </div>
+          </nz-card>
+        }
+        @if (data.cancelled_by) {
+          <nz-card nzTitle="Pembatalan" class="mb-md" nzSize="small">
+            <div>{{ data.cancelled_by }}</div>
+            <div class="vulkanisir-detail__stat-sub">
+              {{ data.cancelled_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+            @if (data.cancel_reason) {
+              <p class="mt-sm">{{ data.cancel_reason }}</p>
+            }
+          </nz-card>
+        }
+      </div>
+    </div>
+  }
+</nz-spin>
+
+<nz-modal
+  [nzVisible]="finishModalVisible()"
+  nzTitle="Selesaikan Vulkanisir"
+  [nzOkLoading]="finishMutation.isPending()"
+  (nzOnOk)="submitFinish()"
+  (nzOnCancel)="finishModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <p>Ban akan kembali ke Gudang dengan kondisi Vulkanisir, emboss baru, dan KM di-reset.</p>
+    <label class="vulkanisir-detail__modal-label">Tanggal Kembali</label>
+    <nz-date-picker
+      class="vulkanisir-detail__date"
+      [ngModel]="returnedAt()"
+      (ngModelChange)="returnedAt.set($event)"
+    />
+    <label class="vulkanisir-detail__modal-label mt-sm">Catatan Finish</label>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="notesFinish()"
+      (ngModelChange)="notesFinish.set($event)"
+      placeholder="Opsional"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="cancelModalVisible()"
+  nzTitle="Batalkan Vulkanisir"
+  [nzOkLoading]="cancelMutation.isPending()"
+  (nzOnOk)="submitCancel()"
+  (nzOnCancel)="cancelModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <p>Ban akan dikembalikan ke status Gudang.</p>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="cancelReason()"
+      (ngModelChange)="cancelReason.set($event)"
+      placeholder="Alasan pembatalan (opsional)"
+    ></textarea>
+  </ng-container>
+</nz-modal>

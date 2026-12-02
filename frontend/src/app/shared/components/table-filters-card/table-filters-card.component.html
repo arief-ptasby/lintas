@@ -1,0 +1,9 @@
+@if (visible) {
+  <nz-card class="lintas-table-filters-card">
+    <ng-content />
+    <div class="lintas-table-filters-card__actions">
+      <button nz-button nzType="primary" (click)="apply.emit()">Apply</button>
+      <button nz-button nzType="default" (click)="reset.emit()">Reset</button>
+    </div>
+  </nz-card>
+}

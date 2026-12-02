@@ -1,0 +1,286 @@
+<page-header [title]="vehicle?.fleet_code ?? 'Detail Armada'" [extra]="headerActions() ?? null">
+  <nav class="vehicle-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/vehicles">Armada</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canMutasi()) {
+      <button nz-button nzType="default" class="mr-sm" (click)="kelolaBan()">Kelola Ban</button>
+    }
+    @if (canUpdate()) {
+      <button nz-button nzType="primary" (click)="edit()">Edit Armada</button>
+    }
+    @if (canDelete()) {
+      <button
+        nz-button
+        nzDanger
+        nz-popconfirm
+        nzPopconfirmTitle="Hapus armada ini?"
+        (nzOnConfirm)="remove()"
+      >
+        Hapus
+      </button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="vehicleQuery.isPending()">
+  @if (vehicle; as item) {
+    <div nz-row [nzGutter]="16" class="vehicle-detail__layout">
+      <div nz-col [nzXs]="24" [nzLg]="8">
+        <nz-card nzTitle="Identitas Armada" class="vehicle-detail__identity">
+          <div class="vehicle-detail__field">
+            <span class="vehicle-detail__label">Fleet Code</span>
+            <span>{{ item.fleet_code }}</span>
+          </div>
+          <div class="vehicle-detail__field">
+            <span class="vehicle-detail__label">Nomor Polisi</span>
+            <span>{{ item.plate_number }}</span>
+          </div>
+          <div class="vehicle-detail__field">
+            <span class="vehicle-detail__label">Regional</span>
+            <span>{{ item.regional.name }}</span>
+          </div>
+          <div class="vehicle-detail__field">
+            <span class="vehicle-detail__label">Terminal</span>
+            <span>{{ item.terminal.name }}</span>
+          </div>
+          <div class="vehicle-detail__field">
+            <span class="vehicle-detail__label">Perusahaan</span>
+            <span>{{ item.company.name }}</span>
+          </div>
+        </nz-card>
+      </div>
+
+      <div nz-col [nzXs]="24" [nzLg]="16">
+        <nz-card class="vehicle-detail__tabs-card">
+          <nz-tabs [nzSelectedIndex]="activeTab()" (nzSelectedIndexChange)="onTabChange($event)">
+            <nz-tab nzTitle="Spesifikasi &amp; Dokumen">
+              <div class="vehicle-detail__tab-panel">
+                <h4 class="vehicle-detail__section-title">Spesifikasi</h4>
+                <div class="vehicle-detail__field">
+                  <span class="vehicle-detail__label">Kepemilikan</span>
+                  <span>{{ item.ownership }}</span>
+                </div>
+                <div class="vehicle-detail__field">
+                  <span class="vehicle-detail__label">Status MT</span>
+                  <span>{{ item.mt_status }}</span>
+                </div>
+                <div class="vehicle-detail__field">
+                  <span class="vehicle-detail__label">Odometer</span>
+                  <span>{{ item.odometer | number }} KM</span>
+                </div>
+                <div class="vehicle-detail__field">
+                  <span class="vehicle-detail__label">Tipe Axle</span>
+                  <span>{{ item.axle.code }}</span>
+                </div>
+                <div class="vehicle-detail__field">
+                  <span class="vehicle-detail__label">Kapasitas</span>
+                  <span>{{ item.capacity }}</span>
+                </div>
+                <div class="vehicle-detail__field">
+                  <span class="vehicle-detail__label">Status</span>
+                  <nz-tag [nzColor]="statusColor(item.status)">{{ item.status }}</nz-tag>
+                </div>
+
+                <div class="vehicle-detail__doc-header">
+                  <h4 class="vehicle-detail__section-title">Dokumen Legalitas</h4>
+                  @if (item.vehicle_document) {
+                    @if (canDocRead()) {
+                      <a (click)="openDocument(item.vehicle_document.id)">Lihat Detail Dokumen</a>
+                    }
+                  } @else {
+                    @if (canDocCreate()) {
+                      <a (click)="addDocument()">Tambah Dokumen</a>
+                    }
+                  }
+                </div>
+
+                @if (item.vehicle_document) {
+                  <div class="vehicle-detail__doc-meta mb-md">
+                    <div class="vehicle-detail__field">
+                      <span class="vehicle-detail__label">Merek</span>
+                      <span>{{ item.vehicle_document.brand || '-' }}</span>
+                    </div>
+                    <div class="vehicle-detail__field">
+                      <span class="vehicle-detail__label">No. Rangka</span>
+                      <span>{{ item.vehicle_document.chassis_number || '-' }}</span>
+                    </div>
+                    <div class="vehicle-detail__field">
+                      <span class="vehicle-detail__label">No. Mesin</span>
+                      <span>{{ item.vehicle_document.engine_number || '-' }}</span>
+                    </div>
+                  </div>
+
+                  <div class="vehicle-detail__expiry-grid">
+                    @for (entry of documentExpiryItems(); track entry.key) {
+                      <div class="vehicle-detail__expiry-card">
+                        <div class="vehicle-detail__expiry-label">{{ entry.label }}</div>
+                        <div class="vehicle-detail__expiry-date">
+                          {{ formatExpiryDate(entry.expires_at) }}
+                        </div>
+                        <nz-tag [nzColor]="entry.eval.color">{{ entry.eval.label }}</nz-tag>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <p class="vehicle-detail__empty">
+                    Dokumen legalitas belum terdaftar untuk armada ini.
+                  </p>
+                }
+              </div>
+            </nz-tab>
+
+            <nz-tab nzTitle="Posisi Ban">
+              <div class="vehicle-detail__tab-panel">
+                <nz-spin [nzSpinning]="tireOverviewQuery.isPending()">
+                  @if (tireOverview; as overview) {
+                    <div class="vehicle-detail__posisi-header">
+                      <span
+                        class="vehicle-detail__fill-badge"
+                        [class.vehicle-detail__fill-badge--ok]="summaryComplete()"
+                        [class.vehicle-detail__fill-badge--warn]="summaryComplete() === false"
+                      >
+                        {{ summaryFilled() }}/{{ summaryTotal() }} terisi
+                      </span>
+                      @if (canMutasi()) {
+                        <a (click)="kelolaBan()">Kelola Ban</a>
+                      }
+                    </div>
+
+                    @if (hasChassis()) {
+                      <div class="vehicle-detail__chassis">
+                        <lintas-axle-chassis-visual
+                          [axleTypes]="axleTypes()"
+                          [tirePositions]="tirePositions()"
+                          [code]="overview.axle.code"
+                          [positionStatus]="positionStatus()"
+                          [interactive]="false"
+                        />
+                      </div>
+                    }
+
+                    <h4 class="vehicle-detail__section-title">
+                      Ban Terpasang ({{ mountedEntries().length }} ban)
+                    </h4>
+
+                    @if (mountedEntries().length === 0) {
+                      <p class="vehicle-detail__empty">
+                        Belum ada ban yang terpasang di armada ini.
+                      </p>
+                    } @else {
+                      <nz-table
+                        [nzData]="mountedEntries()"
+                        [nzFrontPagination]="false"
+                        nzSize="small"
+                      >
+                        <thead>
+                          <tr>
+                            <th>Posisi</th>
+                            <th>No Seri</th>
+                            <th>Merk / Ukuran</th>
+                            <th>KM Pasang</th>
+                            <th>Tanggal Pasang</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (entry of mountedEntries(); track entry.tire.id) {
+                            <tr>
+                              <td>{{ entry.position }}</td>
+                              <td>
+                                <a (click)="openBan(entry.tire.id)">{{
+                                  entry.tire.serial_number
+                                }}</a>
+                              </td>
+                              <td>{{ tireBrandSize(entry.tire) }}</td>
+                              <td>{{ formatMountKm(entry.tire.mount_odometer_km) }}</td>
+                              <td>{{ formatMountDate(entry.tire.mounted_at) }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </nz-table>
+                    }
+                  }
+                </nz-spin>
+              </div>
+            </nz-tab>
+
+            <nz-tab nzTitle="Riwayat Transaksi">
+              <div class="vehicle-detail__tab-panel">
+                <nz-spin [nzSpinning]="tireOverviewQuery.isPending()">
+                  @if (tireOverview; as overview) {
+                    @if (overview.transaction_logs.data.length === 0) {
+                      <p class="vehicle-detail__empty">Belum ada transaksi lepas/pasang/rotasi.</p>
+                    } @else {
+                      <nz-table
+                        [nzData]="overview.transaction_logs.data"
+                        [nzFrontPagination]="false"
+                        [nzTotal]="overview.transaction_logs.total"
+                        [nzPageIndex]="overview.transaction_logs.current_page"
+                        [nzPageSize]="overview.transaction_logs.per_page"
+                        [nzShowPagination]="showLogPagination()"
+                        (nzPageIndexChange)="onLogPageChange($event)"
+                        nzSize="small"
+                      >
+                        <thead>
+                          <tr>
+                            <th>Tanggal</th>
+                            <th>Jenis</th>
+                            <th>No Seri</th>
+                            <th>Posisi</th>
+                            <th>Armada</th>
+                            <th>Odometer</th>
+                            <th>User</th>
+                            <th>Keterangan</th>
+                            <th>Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (log of overview.transaction_logs.data; track log.id) {
+                            <tr>
+                              <td>{{ log.transaction_at | date: 'dd MMM yyyy HH:mm' }}</td>
+                              <td>
+                                <nz-tag [nzColor]="txnColor(log.transaction_type)">{{
+                                  log.transaction_type
+                                }}</nz-tag>
+                              </td>
+                              <td>{{ log.serial_number || '-' }}</td>
+                              <td>{{ formatLogPosition(log) }}</td>
+                              <td>{{ formatLogFleet(log) }}</td>
+                              <td>
+                                <div>{{ formatOdometer(log.odometer) }}</div>
+                                @if (log.session_distance_km != null) {
+                                  <div class="vehicle-detail__session">
+                                    +{{ log.session_distance_km | number }} KM
+                                  </div>
+                                }
+                              </td>
+                              <td>{{ log.user_name || '-' }}</td>
+                              <td>{{ log.notes || '-' }}</td>
+                              <td>
+                                @if (canPrintLog(log.transaction_type)) {
+                                  <a class="mr-sm" (click)="openPrint(log.id)">Cetak</a>
+                                }
+                                @if (log.berita_acara_id) {
+                                  <a (click)="openBa(log.berita_acara_id)">BA</a>
+                                }
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </nz-table>
+                    }
+                  }
+                </nz-spin>
+              </div>
+            </nz-tab>
+          </nz-tabs>
+        </nz-card>
+      </div>
+    </div>
+
+    <button nz-button class="mt-md" (click)="back()">Kembali</button>
+  }
+</nz-spin>

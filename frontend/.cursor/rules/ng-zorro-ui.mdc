@@ -1,0 +1,54 @@
+---
+description: NG-ZORRO UI patterns and styling for lms-fe
+globs: src/**/*.{html,ts,less}
+alwaysApply: false
+---
+
+# lms-fe NG-ZORRO UI
+
+Angular 21 + ng-alain + ng-zorro-antd 21. Follow project patterns over raw NG-ZORRO docs.
+
+## MCP
+
+Before implementing a new or complex NG-ZORRO component, call `query_ngzorro_document` (ng-zorro MCP) for official API and props.
+
+## Stack & imports
+
+- Standalone components with `ChangeDetectionStrategy.OnPush` and `inject()` for DI.
+- Import `SHARED_IMPORTS` in every feature component (`src/app/shared/shared-imports.ts`).
+- Add `Nz*Module` only if not already in `src/app/shared/shared-zorro.module.ts`.
+
+## List pages
+
+- Use `lms-data-table-card` + Delon `<st>` — never raw `nz-table` in feature pages.
+- Columns: `STColumn[]`; row actions via `buildRowActionsColumn()` (`data-table-card.types.ts`).
+- Pagination: `ST_PAGINATION` (`src/app/core/config/st-pagination.ts`).
+- Sortable columns: wrap `STColumn` with `withSortable()` from `data-table-card.types.ts`. Backend sort key must match the module whitelist (e.g. `name`, `city.name`).
+- Filters: `lms-table-filters-card` + `[hasFilters]="true"` + `table.reset()` on apply/reset.
+- Reference: `src/app/routes/settings/departments/departments-list.component.html`.
+
+## Forms & CRUD
+
+- **Simple entity** (departments, cities): `nz-modal` + vertical `nz-form` + `FormBuilder.nonNullable`.
+- **Complex entity** (companies, users): routed page in `form/` subfolder + `page-header` + `nz-spin` + `nz-tabs`/`nz-card` (see `route-structure.mdc`).
+- Dropdowns: `lms-select` with `{ value, label }[]` — not raw `nz-select`.
+- Grid: `nz-row [nzGutter]="16"` + `nz-col [nzXs]="24" [nzMd]="12"`.
+- Validation: mark dirty + `updateValueAndValidity()` before submit.
+
+## Buttons & actions
+
+- Toolbar primary: `nz-button` + `nzType="primary"` + `nz-icon` + `<span>` label.
+- Delete: ST column `pop: 'Delete this …?'` — avoid `nz-button-danger` on row actions.
+
+## Styling & theme
+
+- Do not hardcode colors in feature components.
+- Use CSS vars from `src/styles/tokens/_shadcn.less`: `var(--primary)`, `var(--foreground)`, `var(--border)`, etc.
+- Global Ant overrides only in `src/styles/components/_shadcn-ant.less`.
+- Theme via `ThemeService` + `[data-theme]` (default dark); test light and dark.
+- Spacing: existing utilities (`mb-md`, `text-secondary`) + `nzGutter="16"`.
+
+## Data & feedback
+
+- Mutations: TanStack Query `injectMutation` + invalidate query keys + `table.reload()`.
+- Toasts: `NzMessageService.success/error` — no other toast libraries.

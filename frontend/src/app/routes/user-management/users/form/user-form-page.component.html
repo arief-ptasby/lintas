@@ -1,0 +1,117 @@
+<page-header [title]="isEdit() ? 'Edit User' : 'Add User'" />
+
+<nz-card class="lintas-form-card">
+  <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Username</nz-form-label>
+          <nz-form-control nzErrorTip="Username is required">
+            <input nz-input formControlName="username" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Email</nz-form-label>
+          <nz-form-control nzErrorTip="Valid email is required">
+            <input nz-input formControlName="email" type="email" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Name</nz-form-label>
+          <nz-form-control nzErrorTip="Name is required">
+            <input nz-input formControlName="name" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label [nzRequired]="!isEdit()">Password</nz-form-label>
+          <nz-form-control nzErrorTip="Minimum 6 characters">
+            <input nz-input formControlName="password" type="password" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Role</nz-form-label>
+          <nz-form-control nzErrorTip="Role is required">
+            <lintas-select
+              formControlName="role_id"
+              [options]="roleOptions"
+              placeHolder="Select role"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label>Phone</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="phone" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label>Regional</nz-form-label>
+          <nz-form-control>
+            <lintas-select
+              formControlName="regional_id"
+              [options]="regionalOptions"
+              placeHolder="Select regional"
+              [allowClear]="true"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label>Terminal</nz-form-label>
+          <nz-form-control>
+            <lintas-select
+              formControlName="terminal_id"
+              [options]="terminalOptions"
+              placeHolder="Select terminal"
+              [allowClear]="true"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label>Position</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="position" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-control>
+            <label nz-checkbox formControlName="is_superadmin">Super Admin</label>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      @if (isEdit()) {
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-control>
+              <label nz-checkbox formControlName="is_active">Active</label>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      }
+    </div>
+
+    <div class="lintas-form-card__actions">
+      <button nz-button nzType="primary" type="submit" [nzLoading]="saveMutation.isPending()">
+        Save
+      </button>
+      <button nz-button type="button" class="ml-sm" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+</nz-card>

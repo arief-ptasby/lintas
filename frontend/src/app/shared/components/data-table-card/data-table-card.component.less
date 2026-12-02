@@ -1,0 +1,197 @@
+:host {
+  display: block;
+}
+
+// =============================================================================
+// Card + table overrides (pierced via :host ::ng-deep)
+// =============================================================================
+:host ::ng-deep {
+  // --- Card: single border container, no inner padding ---
+  .ant-card {
+    overflow: hidden;
+    border-radius: var(--radius-card);
+  }
+
+  .ant-card-body {
+    padding: 0;
+  }
+
+  // ===========================================================================
+  // Table embed fixes — card is the only outer boundary
+  // ===========================================================================
+  .lintas-data-table-card__table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    // --- Reset all wrapper-level borders & radius ---
+    .ant-table,
+    .ant-table-container,
+    .ant-table-content > table {
+      border-radius: 0;
+    }
+
+    .ant-table {
+      overflow: visible;
+      border: none;
+    }
+
+    // NG-ZORRO bordered: container adds border-left, table adds border-top
+    .ant-table-bordered > .ant-table-container {
+      border-left: none;
+      border-radius: 0;
+    }
+
+    .ant-table-bordered > .ant-table-container > .ant-table-content > table,
+    .ant-table-bordered > .ant-table-container > .ant-table-header > table {
+      border-top: none;
+    }
+
+    // Corner radius on first/last header cells
+    .ant-table-container table > thead > tr:first-child {
+      th:first-child,
+      th:last-child {
+        border-radius: 0;
+      }
+    }
+
+    // --- Header: remove top border only, keep internal grid ---
+    .ant-table-thead > tr:first-child > th {
+      border-top: none;
+    }
+
+    // --- Edge cells: outermost borders only ---
+    // First column: card border acts as left edge
+    .ant-table-thead > tr > th:first-child,
+    .ant-table-tbody > tr > td:first-child {
+      border-left: none;
+    }
+
+    // Last column: card border acts as right edge
+    .ant-table-thead > tr > th:last-child,
+    .ant-table-tbody > tr > td:last-child {
+      border-right: none;
+    }
+
+    // Last row: card border acts as bottom edge
+    .ant-table-tbody > tr:last-child > td {
+      border-bottom: none;
+    }
+
+    // --- Measure row (virtual scroll invisible spacer) ---
+    .ant-table-tbody > tr.ant-table-measure-now > td {
+      overflow: hidden;
+      height: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+
+    // --- Pagination separator ---
+    .ant-table-pagination {
+      margin: 0;
+      padding: 12px 24px;
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  // Filter select used by parent pages
+  .lintas-data-table-card__filter-select {
+    flex-shrink: 0;
+    width: 240px;
+    min-width: 240px;
+  }
+}
+
+// =============================================================================
+// Toolbar + stats (scoped to component, no ::ng-deep needed)
+// =============================================================================
+.lintas-data-table-card__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lintas-data-table-card__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lintas-data-table-card__search-input {
+  width: 240px;
+}
+
+.lintas-data-table-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lintas-data-table-card__action-btn {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+
+  .anticon {
+    font-size: 14px;
+  }
+}
+
+.lintas-data-table-card__filter-toggle--active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--accent);
+}
+
+.lintas-data-table-card__stats {
+  padding: 8px 24px 12px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+// =============================================================================
+// Responsive
+// =============================================================================
+@media (max-width: 767px) {
+  .lintas-data-table-card__toolbar {
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+    padding: 12px 16px;
+  }
+
+  .lintas-data-table-card__filters,
+  .lintas-data-table-card__actions {
+    width: 100%;
+  }
+
+  .lintas-data-table-card__search-input {
+    width: 100%;
+  }
+
+  .lintas-data-table-card__actions {
+    justify-content: flex-end;
+  }
+
+  .lintas-data-table-card__stats {
+    padding: 8px 16px 12px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  :host ::ng-deep {
+    .lintas-data-table-card__table-wrap .ant-table-pagination {
+      padding: 12px 16px;
+    }
+
+    .lintas-data-table-card__filter-select {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<page-header title="Dokumen Kendaraan" />
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  searchPlaceholder="Cari dokumen kendaraan..."
+  (action)="onTableAction($event)"
+/>

@@ -1,0 +1,67 @@
+<page-header [title]="company?.name ?? 'Detail Perusahaan'" [extra]="headerActions() ?? null">
+  <nav class="company-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/companies">Perusahaan</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate()) {
+      <button nz-button nzType="primary" (click)="edit()">Edit Perusahaan</button>
+    }
+    @if (canDelete()) {
+      <button
+        nz-button
+        nzDanger
+        [disabled]="(company?.vehicle_count ?? 0) > 0"
+        nz-tooltip
+        [nzTooltipTitle]="
+          (company?.vehicle_count ?? 0) > 0
+            ? 'Perusahaan masih digunakan oleh armada'
+            : 'Hapus perusahaan'
+        "
+        nz-popconfirm
+        nzPopconfirmTitle="Hapus perusahaan ini?"
+        (nzOnConfirm)="remove()"
+      >
+        Hapus
+      </button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="companyQuery.isPending()">
+  @if (company; as item) {
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzXs]="24" [nzMd]="12">
+        <nz-card nzTitle="Informasi Perusahaan">
+          <div class="company-detail__field">
+            <span class="company-detail__label">Kode</span><span>{{ item.code }}</span>
+          </div>
+          <div class="company-detail__field">
+            <span class="company-detail__label">Nama</span><span>{{ item.name }}</span>
+          </div>
+          <div class="company-detail__field">
+            <span class="company-detail__label">Kepemilikan</span
+            ><span>{{ item.ownership_type }}</span>
+          </div>
+          <div class="company-detail__field">
+            <span class="company-detail__label">Status</span>
+            <nz-tag [nzColor]="item.is_active ? 'success' : 'default'">{{
+              item.is_active ? 'Aktif' : 'Nonaktif'
+            }}</nz-tag>
+          </div>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzMd]="12">
+        <nz-card nzTitle="Statistik">
+          <div class="company-detail__field">
+            <span class="company-detail__label">Jumlah Armada</span
+            ><span>{{ item.vehicle_count }}</span>
+          </div>
+        </nz-card>
+      </div>
+    </div>
+    <button nz-button class="mt-md" (click)="back()">Kembali</button>
+  }
+</nz-spin>

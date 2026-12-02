@@ -1,0 +1,142 @@
+/* stylelint-disable selector-class-pattern -- ng-alain BEM class overrides */
+.alain-default__header {
+  border-bottom: 1px solid var(--border, @border-color-split) !important;
+  background: var(--background) !important;
+  box-shadow: none !important;
+
+  .alain-default__header-logo-expanded,
+  .alain-default__header-logo-collapsed {
+    width: auto;
+    max-width: 100%;
+    max-height: 80px !important;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .alain-default__search {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 480px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius, 6px);
+    background: var(--muted);
+  }
+
+  .header-ticker {
+    overflow: hidden;
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .header-ticker__track {
+    display: inline-flex;
+    animation: header-ticker-scroll 24s linear infinite;
+  }
+
+  .header-ticker__text {
+    padding-right: 48px;
+    font-size: 13px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+
+  .alain-default__nav-item {
+    color: var(--foreground) !important;
+
+    &:hover {
+      color: var(--foreground) !important;
+    }
+  }
+
+  .alain-default__nav {
+    gap: 8px;
+
+    nz-badge {
+      color: var(--foreground) !important;
+
+      .anticon {
+        color: var(--foreground) !important;
+      }
+    }
+
+    .lintas-header-control {
+      color: var(--foreground) !important;
+
+      .anticon {
+        color: var(--foreground) !important;
+      }
+    }
+  }
+
+  .lintas-notice-btn {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border, rgb(0 0 0 / 12%));
+    border-radius: var(--radius, 6px);
+    color: var(--foreground);
+    background: transparent;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--border, rgb(0 0 0 / 20%));
+      background: var(--accent, rgb(0 0 0 / 6%));
+    }
+
+    .anticon {
+      font-size: 16px;
+      color: var(--foreground);
+    }
+  }
+
+  .lintas-header-message-btn {
+    cursor: pointer;
+    display: inline-block;
+  }
+}
+
+@keyframes header-ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.alain-default__nav-item,
+[layout-default-header-item-trigger] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--radius, 6px);
+  color: var(--foreground, @text-color);
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--accent, @item-hover-bg);
+  }
+}
+
+.alain-default__nav {
+  .anticon {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: @mobile-max) {
+  .alain-default__header .alain-default__search {
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,233 @@
+<page-header title="Checklist Ban" />
+
+<div nz-row [nzGutter]="16" class="checklist-page">
+  @if (canCreate()) {
+    <div nz-col [nzXs]="24" [nzLg]="8">
+      <nz-card nzTitle="Tambah Item Checklist" class="checklist-page__form-card">
+        <form nz-form [formGroup]="addForm" (ngSubmit)="submitAdd()" nzLayout="vertical">
+          <nz-form-item>
+            <nz-form-label nzRequired>Posisi Ban</nz-form-label>
+            <nz-form-control nzErrorTip="Posisi ban wajib dipilih">
+              <nz-select
+                formControlName="tire_position"
+                nzPlaceHolder="Pilih posisi ban"
+                nzShowSearch
+              >
+                @for (opt of tirePositionOptions; track opt.value) {
+                  <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzRequired>Komponen</nz-form-label>
+            <nz-form-control nzErrorTip="Komponen wajib dipilih">
+              <nz-select formControlName="component" nzPlaceHolder="Pilih komponen" nzShowSearch>
+                @for (opt of componentOptions; track opt.value) {
+                  <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>Deskripsi</nz-form-label>
+            <nz-form-control>
+              <textarea
+                nz-input
+                formControlName="description"
+                rows="3"
+                placeholder="Instruksi pemeriksaan"
+              ></textarea>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-control>
+              <label nz-checkbox formControlName="is_critical"
+                >Critical Item (Kurang = NO GO)</label
+              >
+            </nz-form-control>
+          </nz-form-item>
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            class="checklist-page__submit-btn"
+            [nzLoading]="createMutation.isPending()"
+          >
+            + Tambah Item
+          </button>
+        </form>
+      </nz-card>
+    </div>
+  }
+
+  <div nz-col [nzXs]="24" [nzLg]="canCreate() ? 16 : 24">
+    <nz-card class="checklist-page__list-card">
+      <div class="checklist-page__list-header">
+        <div>
+          <h3 class="checklist-page__list-title">Daftar Checklist Ban</h3>
+          <p class="checklist-page__list-subtitle">
+            Item-item ini muncul di form Tire Visual Check saat Inspector mengisi.
+          </p>
+        </div>
+        <div class="checklist-page__stats">
+          <nz-tag>{{ totalCount() }} item</nz-tag>
+          <nz-tag nzColor="error">{{ criticalCount() }} critical</nz-tag>
+        </div>
+      </div>
+
+      <div class="checklist-page__filters">
+        <input
+          nz-input
+          placeholder="Cari ID / komponen / deskripsi..."
+          [ngModel]="filterQ()"
+          (ngModelChange)="filterQ.set($event)"
+        />
+        <nz-select
+          class="checklist-page__filter-select"
+          nzAllowClear
+          nzPlaceHolder="Semua Posisi"
+          [ngModel]="filterTirePosition()"
+          (ngModelChange)="filterTirePosition.set($event)"
+        >
+          @for (opt of tirePositionOptions; track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+          }
+        </nz-select>
+        <nz-select
+          class="checklist-page__filter-select"
+          nzAllowClear
+          nzPlaceHolder="Semua Komponen"
+          [ngModel]="filterComponent()"
+          (ngModelChange)="filterComponent.set($event)"
+        >
+          @for (opt of componentOptions; track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+          }
+        </nz-select>
+        <label
+          nz-checkbox
+          [ngModel]="filterShowInactive()"
+          (ngModelChange)="filterShowInactive.set($event)"
+        >
+          Tampil yang non-aktif
+        </label>
+        <button nz-button nzType="primary" (click)="applyFilters()">Filter</button>
+        <button nz-button (click)="resetFilters()">Reset</button>
+      </div>
+
+      <nz-spin [nzSpinning]="itemsQuery.isPending()">
+        @if (itemsQuery.isError()) {
+          <nz-alert
+            nzType="error"
+            nzMessage="Gagal memuat data checklist ban"
+            [nzDescription]="listErrorMessage()"
+            nzShowIcon
+          />
+        } @else if (itemsQuery.isSuccess() && groupedItems().length === 0) {
+          <nz-empty [nzNotFoundContent]="emptyListMessage()" />
+        } @else {
+          @for (group of groupedItems(); track group.tire_position) {
+            <div class="checklist-page__group">
+              <h4 class="checklist-page__group-title">Posisi {{ group.tire_position }}</h4>
+              <div class="checklist-page__group-list">
+                @for (item of group.list; track item.id) {
+                  <div
+                    class="checklist-page__item-row"
+                    [class.checklist-page__item-row--inactive]="!item.is_active"
+                  >
+                    <div class="checklist-page__item-main">
+                      <div class="checklist-page__item-head">
+                        <span class="checklist-page__item-code">{{ item.item_code }}</span>
+                        <span class="checklist-page__item-name">{{ item.component }}</span>
+                        @if (item.is_critical) {
+                          <nz-tag nzColor="error">CRITICAL</nz-tag>
+                        }
+                        @if (!item.is_active) {
+                          <nz-tag>NONAKTIF</nz-tag>
+                        }
+                      </div>
+                      @if (item.description) {
+                        <p class="checklist-page__item-desc">{{ item.description }}</p>
+                      }
+                    </div>
+                    <div class="checklist-page__item-actions">
+                      @if (canUpdate() && item.is_active) {
+                        <button nz-button nzType="link" nzSize="small" (click)="openEdit(item)">
+                          Edit
+                        </button>
+                      }
+                      @if (canDelete() && item.is_active) {
+                        <button
+                          nz-button
+                          nzType="link"
+                          nzDanger
+                          nzSize="small"
+                          nz-popconfirm
+                          nzPopconfirmTitle="Nonaktifkan item ini?"
+                          (nzOnConfirm)="remove(item)"
+                        >
+                          Hapus
+                        </button>
+                      }
+                      @if (canUpdate() && !item.is_active) {
+                        <button nz-button nzType="link" nzSize="small" (click)="restore(item)">
+                          Pulihkan
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+      </nz-spin>
+    </nz-card>
+  </div>
+</div>
+
+<nz-modal
+  [nzVisible]="editModalVisible()"
+  nzTitle="Edit Item Checklist Ban"
+  (nzVisibleChange)="editModalVisible.set($event)"
+  (nzOnCancel)="editModalVisible.set(false)"
+  (nzOnOk)="submitEdit()"
+  [nzOkLoading]="updateMutation.isPending()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="editForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>Posisi Ban</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="tire_position" nzShowSearch>
+            @for (opt of tirePositionOptions; track opt.value) {
+              <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>Komponen</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="component" nzShowSearch>
+            @for (opt of componentOptions; track opt.value) {
+              <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>Deskripsi</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input formControlName="description" rows="2"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-control>
+          <label nz-checkbox formControlName="is_critical">Critical Item (Kurang = NO GO)</label>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

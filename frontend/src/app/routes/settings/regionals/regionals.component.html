@@ -1,0 +1,10 @@
+<page-header title="Master Regional & Terminal" />
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  searchPlaceholder="Cari kode regional / MOR / terminal..."
+  (action)="onTableAction($event)"
+/>

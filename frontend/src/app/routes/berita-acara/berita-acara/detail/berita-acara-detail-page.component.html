@@ -1,0 +1,134 @@
+<page-header
+  [title]="item?.document_number ?? 'Detail Berita Acara'"
+  [extra]="headerActions() ?? null"
+>
+  <nav class="ba-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/berita-acara">Berita Acara</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    <button nz-button nzType="primary" [disabled]="!item" (click)="openPrint()">Cetak</button>
+    @if (tvcId(); as id) {
+      <button nz-button class="ml-sm" (click)="openTvc()">Buka TVC #{{ id }}</button>
+    }
+    <button nz-button class="ml-sm" (click)="back()">Kembali</button>
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="baQuery.isPending()">
+  @if (item; as data) {
+    @let snap = snapshot();
+
+    <nz-card class="ba-detail__summary mb-md" nzSize="small">
+      <div class="ba-detail__summary-top">
+        <div class="ba-detail__badges">
+          <nz-tag nzColor="blue">{{ data.type }}</nz-tag>
+          @if (snap.status_akhir) {
+            <nz-tag [nzColor]="statusColor(snap.status_akhir)">{{ snap.status_akhir }}</nz-tag>
+          }
+        </div>
+        <p class="ba-detail__subtitle">
+          {{ snap.fleet_code ?? '—' }} · {{ snap.plate_number ?? '—' }}
+          @if (snap.company_name) {
+            · {{ snap.company_name }}
+          }
+        </p>
+      </div>
+
+      <div nz-row [nzGutter]="[16, 16]" class="ba-detail__meta-grid">
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="ba-detail__stat">
+            <div class="ba-detail__stat-label">Diterbitkan</div>
+            <div class="ba-detail__stat-value">
+              {{ data.issued_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="ba-detail__stat">
+            <div class="ba-detail__stat-label">Dibuat oleh</div>
+            <div class="ba-detail__stat-value">{{ data.created_by_name ?? '—' }}</div>
+            <div class="ba-detail__stat-sub">{{ data.created_by_email }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="ba-detail__stat">
+            <div class="ba-detail__stat-label">Referensi</div>
+            <div class="ba-detail__stat-value">{{ data.reference_table }}</div>
+            <div class="ba-detail__stat-sub">ID: {{ data.reference_id }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="ba-detail__stat">
+            <div class="ba-detail__stat-label">Inspector (snapshot)</div>
+            <div class="ba-detail__stat-value">{{ snap.inspector_name ?? '—' }}</div>
+            @if (snap.inspected_at) {
+              <div class="ba-detail__stat-sub">
+                {{ snap.inspected_at | date: 'dd MMM yyyy HH:mm' }}
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </nz-card>
+
+    <div nz-row [nzGutter]="16" class="mb-md">
+      <div nz-col [nzXs]="24" [nzMd]="12">
+        <nz-card nzTitle="Ringkasan Inspeksi" nzSize="small">
+          <div class="ba-detail__kv">
+            <div class="ba-detail__kv-row">
+              <span class="ba-detail__stat-label">Log ID</span>
+              <span>{{ snap.log_id ?? '—' }}</span>
+            </div>
+            <div class="ba-detail__kv-row">
+              <span class="ba-detail__stat-label">Axle</span>
+              <span>{{ snap.axle_code ?? '—' }}</span>
+            </div>
+            <div class="ba-detail__kv-row">
+              <span class="ba-detail__stat-label">Odometer</span>
+              <span>{{ snap.odometer != null ? snap.odometer + ' KM' : '—' }}</span>
+            </div>
+            <div class="ba-detail__kv-row">
+              <span class="ba-detail__stat-label">Ban / Kritis / Non-kritis</span>
+              <span>
+                {{ snap.total_tires_checked ?? '—' }} / {{ snap.total_critical_kurang ?? '—' }} /
+                {{ snap.total_non_critical_kurang ?? '—' }}
+              </span>
+            </div>
+            <div class="ba-detail__kv-row">
+              <span class="ba-detail__stat-label">Approver</span>
+              <span>{{ snap.approver_name ?? '—' }}</span>
+            </div>
+          </div>
+        </nz-card>
+      </div>
+
+      <div nz-col [nzXs]="24" [nzMd]="12">
+        <nz-card nzTitle="Catatan" nzSize="small">
+          @if (snap.general_notes) {
+            <p class="ba-detail__notes">{{ snap.general_notes }}</p>
+          } @else {
+            <p class="ba-detail__empty">Tidak ada catatan umum.</p>
+          }
+        </nz-card>
+      </div>
+    </div>
+
+    @if (positionEntries().length) {
+      <nz-card nzTitle="Detail per Posisi (snapshot)" nzSize="small" class="mb-md">
+        <div class="ba-detail__positions">
+          @for (entry of positionEntries(); track entry.position) {
+            <div class="ba-detail__position-row">
+              <strong>{{ entry.position }}</strong>
+              <pre class="ba-detail__position-json">{{ entry.value | json }}</pre>
+            </div>
+          }
+        </div>
+      </nz-card>
+    }
+  } @else if (!baQuery.isPending()) {
+    <nz-empty nzNotFoundContent="Berita acara tidak ditemukan" />
+  }
+</nz-spin>

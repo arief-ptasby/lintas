@@ -1,0 +1,61 @@
+<nz-card>
+  <div class="lintas-data-table-card__toolbar">
+    <div class="lintas-data-table-card__filters">
+      @if (showSearch) {
+        <nz-input-wrapper class="lintas-data-table-card__search-input">
+          <nz-icon nzInputPrefix nzType="search" />
+          <input
+            nz-input
+            [(ngModel)]="q"
+            [placeholder]="searchPlaceholder"
+            (ngModelChange)="onSearchInput()"
+          />
+        </nz-input-wrapper>
+      }
+    </div>
+    @if (hasFilters || resolvedActions.length) {
+      <div class="lintas-data-table-card__actions">
+        @if (hasFilters) {
+          <button
+            nz-button
+            nzType="default"
+            class="lintas-data-table-card__action-btn"
+            [class.lintas-data-table-card__filter-toggle--active]="filtersVisible"
+            (click)="toggleFilters()"
+          >
+            <nz-icon nzType="filter" />
+            <span>Filter</span>
+          </button>
+        }
+        @for (item of resolvedActions; track item.type) {
+          <button
+            nz-button
+            class="lintas-data-table-card__action-btn"
+            [nzType]="item.primary ? 'primary' : 'default'"
+            (click)="onAction(item)"
+          >
+            <nz-icon [nzType]="actionIcon(item)" />
+            <span>{{ actionLabel(item) }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <div class="lintas-data-table-card__table-wrap">
+    <st
+      #st
+      [data]="url"
+      [columns]="columns"
+      [req]="req"
+      [res]="tableRes"
+      [page]="page"
+      [singleSort]="singleSort"
+      [scroll]="scroll"
+      [bordered]="true"
+      (change)="onTableChange($event)"
+    />
+  </div>
+  <!-- <div class="lintas-data-table-card__stats">
+    Total: {{ totalAll }} · Filtered: {{ totalFiltered }} · Showing {{ pageStart }}–{{ pageEnd }}
+  </div> -->
+</nz-card>

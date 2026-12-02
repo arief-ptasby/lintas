@@ -1,0 +1,112 @@
+<page-header
+  [title]="doc?.vehicle?.fleet_code ?? 'Detail Dokumen'"
+  [extra]="headerActions() ?? null"
+>
+  <nav class="doc-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/vehicle-documents">Dokumen Kendaraan</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate()) {
+      <button nz-button nzType="primary" (click)="edit()">Edit Dokumen</button>
+    }
+    @if (canDelete()) {
+      <button
+        nz-button
+        nzDanger
+        nz-popconfirm
+        nzPopconfirmTitle="Hapus dokumen ini?"
+        (nzOnConfirm)="remove()"
+      >
+        Hapus
+      </button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="docQuery.isPending()">
+  @if (doc; as item) {
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzXs]="24" [nzLg]="12">
+        <nz-card nzTitle="Kendaraan">
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Fleet Code</span
+            ><span>{{ item.vehicle.fleet_code }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Nomor Polisi</span
+            ><span>{{ item.vehicle.plate_number }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Merek</span><span>{{ item.brand ?? '-' }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Tahun</span><span>{{ item.year ?? '-' }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Tipe</span><span>{{ item.vehicle_type ?? '-' }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">No. Rangka</span
+            ><span>{{ item.chassis_number ?? '-' }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">No. Mesin</span
+            ><span>{{ item.engine_number ?? '-' }}</span>
+          </div>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzLg]="12">
+        <nz-card nzTitle="Masa Berlaku">
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">STNK</span
+            ><span>{{ formatDate(item.stnk_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Keur Tangki</span
+            ><span>{{ formatDate(item.tank_keur_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Keur Head</span
+            ><span>{{ formatDate(item.head_keur_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Disnaker Tangki</span
+            ><span>{{ formatDate(item.tank_disnaker_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Tangki</span
+            ><span>{{ formatDate(item.tank_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">COI Tangki</span
+            ><span>{{ formatDate(item.tank_coi_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">B3</span
+            ><span>{{ formatDate(item.hazmat_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Migas</span
+            ><span>{{ formatDate(item.migas_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">PSV</span
+            ><span>{{ formatDate(item.psv_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">COI PSV</span
+            ><span>{{ formatDate(item.psv_coi_expires_at) }}</span>
+          </div>
+          <div class="doc-detail__field">
+            <span class="doc-detail__label">Head Truck</span
+            ><span>{{ formatDate(item.head_truck_expires_at) }}</span>
+          </div>
+        </nz-card>
+      </div>
+    </div>
+    <button nz-button class="mt-md" (click)="back()">Kembali</button>
+  }
+</nz-spin>

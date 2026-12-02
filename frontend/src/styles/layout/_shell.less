@@ -1,0 +1,54 @@
+/* stylelint-disable selector-class-pattern -- ng-alain BEM class overrides */
+body {
+  color: var(--foreground, @text-color);
+  background-color: var(--background, @body-background);
+}
+
+body[data-theme='light'],
+body[data-theme='dark'] {
+  color: var(--foreground) !important;
+  background-color: var(--background) !important;
+}
+
+.alain-default__content {
+  background: var(--background, @alain-default-content-bg);
+}
+
+.alain-default__content-title {
+  border-bottom: 1px solid var(--border, @border-color-split) !important;
+  background: var(--background, @component-background) !important;
+}
+
+body[data-theme='light'] {
+  .alain-default__header {
+    background: var(--card) !important;
+  }
+
+  .alain-default__content-title {
+    background: var(--card) !important;
+  }
+}
+
+.page-header {
+  border-bottom: 1px solid var(--border, @border-color-split);
+}
+
+body[data-theme='light'] .page-header {
+  background: var(--card) !important;
+}
+
+body[data-theme='dark'] .page-header {
+  background: var(--card) !important;
+}
+
+.ant-card {
+  border-radius: var(--radius, 8px);
+}
+
+.ant-card-bordered {
+  border-color: var(--border, @border-color-split);
+}
+
+.ant-table {
+  border-radius: var(--radius, 8px);
+}

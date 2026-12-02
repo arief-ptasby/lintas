@@ -1,0 +1,40 @@
+name: Deploy to Biznet
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'production' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production image
+        run: docker build -f docker/Dockerfile -t lintas-be:${{ github.sha }} .
+
+      - name: Deploy to Biznet Cloud
+        env:
+          BIZNET_HOST: ${{ secrets.BIZNET_HOST }}
+          BIZNET_SSH_KEY: ${{ secrets.BIZNET_SSH_KEY }}
+          BIZNET_USER: ${{ secrets.BIZNET_USER }}
+        run: |
+          echo "Deploy image lintas-be:${{ github.sha }} to Biznet Cloud"
+          echo "Configure BIZNET_HOST, BIZNET_USER, and BIZNET_SSH_KEY secrets to enable automated deploy."
+          echo "Manual deploy: docker compose -f docker-compose.prod.yml up -d --build"

@@ -1,0 +1,43 @@
+<div class="mutasi-print">
+  <div class="no-print mutasi-print__toolbar">
+    <a nz-button routerLink="/mutasi">Kembali ke daftar</a>
+    <button nz-button nzType="primary" [disabled]="!item" (click)="print()">Cetak / PDF</button>
+  </div>
+
+  <nz-spin [nzSpinning]="logQuery.isPending()">
+    @if (item; as data) {
+      <article class="mutasi-print__sheet">
+        <header class="mutasi-print__header">
+          <h1>Mutasi Ban — {{ data.transaction_type }}</h1>
+          <p>Log #{{ data.id }}</p>
+        </header>
+
+        <section class="mutasi-print__meta">
+          <div><span>ID MT</span>{{ data.fleet_code || '—' }}</div>
+          <div><span>Nopol</span>{{ data.plate_number || '—' }}</div>
+          <div><span>No. Seri</span>{{ data.serial_number || '—' }}</div>
+          <div><span>Merk</span>{{ data.brand || '—' }}</div>
+          <div><span>Posisi</span>{{ data.tire_position || '—' }}</div>
+          <div><span>Odometer</span>{{ data.odometer ?? '—' }} KM</div>
+          @if (data.session_distance_km != null) {
+            <div><span>Jarak Sesi</span>{{ data.session_distance_km }} KM</div>
+          }
+          <div><span>Petugas</span>{{ data.user_name || '—' }}</div>
+          <div><span>Tanggal</span>{{ data.transaction_at | date: 'dd MMM yyyy HH:mm' }}</div>
+          @if (data.berita_acara_number) {
+            <div><span>Berita Acara</span>{{ data.berita_acara_number }}</div>
+          }
+        </section>
+
+        @if (data.notes) {
+          <section>
+            <h2>Keterangan</h2>
+            <p>{{ data.notes }}</p>
+          </section>
+        }
+      </article>
+    } @else if (!logQuery.isPending()) {
+      <nz-empty nzNotFoundContent="Log tidak ditemukan" />
+    }
+  </nz-spin>
+</div>

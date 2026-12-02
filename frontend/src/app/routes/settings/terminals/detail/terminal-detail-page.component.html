@@ -1,0 +1,73 @@
+<page-header [title]="terminal?.name ?? 'Detail Terminal'" [extra]="headerActions() ?? null">
+  <nav class="terminal-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/terminals">Terminal</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate()) {
+      <button nz-button nzType="primary" (click)="edit()">Edit Terminal</button>
+    }
+
+    @if (canDelete()) {
+      <button
+        nz-button
+        nzDanger
+        [disabled]="(terminal?.user_count ?? 0) > 0 || (terminal?.vehicle_count ?? 0) > 0"
+        nz-tooltip
+        [nzTooltipTitle]="
+          (terminal?.user_count ?? 0) > 0 || (terminal?.vehicle_count ?? 0) > 0
+            ? 'Terminal masih digunakan'
+            : 'Hapus terminal'
+        "
+        nz-popconfirm
+        nzPopconfirmTitle="Hapus terminal ini?"
+        (nzOnConfirm)="remove()"
+      >
+        Hapus
+      </button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="terminalQuery.isPending()">
+  @if (terminal; as item) {
+    <div nz-row [nzGutter]="16" class="terminal-detail__stats">
+      <div nz-col [nzXs]="24" [nzMd]="8">
+        <nz-card nzTitle="Regional">
+          <p class="terminal-detail__stat-value">{{ item.regional.name }}</p>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzMd]="8">
+        <nz-card nzTitle="User Terdaftar">
+          <p class="terminal-detail__stat-value">{{ item.user_count }}</p>
+        </nz-card>
+      </div>
+      <div nz-col [nzXs]="24" [nzMd]="8">
+        <nz-card nzTitle="Armada Terdaftar">
+          <p class="terminal-detail__stat-value">{{ item.vehicle_count }}</p>
+        </nz-card>
+      </div>
+    </div>
+
+    <nz-card nzTitle="Informasi Terminal" class="terminal-detail__info">
+      <div class="terminal-detail__field">
+        <span class="terminal-detail__label">Code</span>
+        <span>{{ item.code }}</span>
+      </div>
+      <div class="terminal-detail__field">
+        <span class="terminal-detail__label">Name</span>
+        <span>{{ item.name }}</span>
+      </div>
+      <div class="terminal-detail__field">
+        <span class="terminal-detail__label">Status</span>
+        <nz-tag [nzColor]="item.is_active ? 'success' : 'default'">
+          {{ item.is_active ? 'Aktif' : 'Nonaktif' }}
+        </nz-tag>
+      </div>
+    </nz-card>
+
+    <button nz-button class="mt-md" (click)="back()">Kembali</button>
+  }
+</nz-spin>

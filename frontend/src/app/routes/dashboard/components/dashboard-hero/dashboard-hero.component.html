@@ -1,0 +1,26 @@
+<div class="dashboard-hero">
+  <div class="dashboard-hero__orb dashboard-hero__orb--1"></div>
+  <div class="dashboard-hero__orb dashboard-hero__orb--2"></div>
+
+  <div class="dashboard-hero__top">
+    <div class="dashboard-hero__content">
+      <h1 class="dashboard-hero__title">Selamat Datang, {{ userName }}!</h1>
+      <p class="dashboard-hero__subtitle">
+        Berikut ringkasan aktivitas dan status operasional armada Anda hari ini.
+      </p>
+    </div>
+    <div class="dashboard-hero__clock">
+      <span class="dashboard-hero__day">{{ now() | date: 'EEEE' : '' : 'id' }}</span>
+      <span class="dashboard-hero__time">{{ now() | date: 'HH:mm' }}</span>
+      <span class="dashboard-hero__date">{{ now() | date: 'd MMM yyyy' : '' : 'id' }}</span>
+    </div>
+  </div>
+
+  <div class="dashboard-hero__info">
+    <div class="dashboard-hero__info-row">
+      <span nz-icon nzType="user" nzTheme="outline"></span>
+      <span>{{ fullName }}</span>
+      <nz-tag class="dashboard-hero__role-tag">{{ roleLabel }}</nz-tag>
+    </div>
+  </div>
+</div>

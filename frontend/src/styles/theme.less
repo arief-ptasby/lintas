@@ -1,0 +1,36 @@
+// Base bundle uses default sizing. Dark theme colors load at runtime via ThemeService.
+@import '@delon/theme/theme-default.less';
+@alain-default-aside-user-enabled: false;
+
+// ========== shadcn-inspired overrides ==========
+@primary-color: #003fde;
+@border-radius-base: 6px;
+@border-radius-sm: 4px;
+
+@alain-default-aside-wd: 256px;
+@alain-default-aside-collapsed-wd: 48px;
+@alain-default-header-logo-max-height: 80px;
+@alain-default-header-bg: @component-background;
+@alain-default-header-box-shadow: none;
+@alain-default-aside-bg: ~'var(--sidebar-background, #fafafa)';
+@alain-default-aside-nav-selected-bg: ~'var(--sidebar-accent, #f4f4f5)';
+@alain-default-aside-nav-selected-text-color: ~'var(--sidebar-accent-foreground, @{text-color})';
+@alain-default-aside-nav-text-color: ~'var(--sidebar-foreground, @{text-color})';
+@alain-default-aside-nav-text-hover-color: ~'var(--sidebar-accent-foreground, @{text-color})';
+@alain-default-aside-nav-group-text-color: ~'var(--sidebar-muted, @{text-color-secondary})';
+@alain-default-aside-nav-divider-bg: ~'var(--sidebar-border, @{border-color-split})';
+@alain-default-content-bg: ~'var(--background, @{body-background})';
+@alain-default-content-heading-bg: @component-background;
+@alain-default-content-heading-border: ~'var(--border, @{border-color-split})';
+
+// Compact density overrides (reserved for future runtime compact stylesheets).
+html[data-density='compact'] {
+  font-size: 12px;
+
+  .ant-btn,
+  .ant-input,
+  .ant-select-selector,
+  .ant-table {
+    font-size: 12px;
+  }
+}

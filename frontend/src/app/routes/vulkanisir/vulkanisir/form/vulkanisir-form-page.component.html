@@ -1,0 +1,57 @@
+<page-header [title]="isEdit() ? 'Edit Vulkanisir' : 'Kirim Vulkanisir'">
+  <nav class="vulkanisir-form__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/vulkanisir">Vulkanisir</a>
+    <span aria-hidden="true"> / </span>
+    <span>{{ isEdit() ? 'Edit' : 'Kirim' }}</span>
+  </nav>
+</page-header>
+
+<nz-card class="lintas-form-card">
+  <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzXs]="24" [nzMd]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Ban</nz-form-label>
+          <nz-form-control nzErrorTip="Ban wajib dipilih">
+            <lintas-select
+              formControlName="inventory_ban_id"
+              [options]="banOptions"
+              placeHolder="Pilih ban gudang"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzXs]="24" [nzMd]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Vendor Vulkanisir</nz-form-label>
+          <nz-form-control nzErrorTip="Vendor wajib diisi">
+            <input nz-input formControlName="vendor_name" placeholder="Nama vendor" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzXs]="24" [nzMd]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Tanggal Kirim</nz-form-label>
+          <nz-form-control nzErrorTip="Tanggal kirim wajib diisi">
+            <nz-date-picker class="vulkanisir-form__date" formControlName="sent_at" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="24">
+        <nz-form-item>
+          <nz-form-label>Catatan</nz-form-label>
+          <nz-form-control>
+            <textarea nz-input rows="3" formControlName="notes" placeholder="Opsional"></textarea>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+
+    <div class="lintas-form-card__actions">
+      <button nz-button nzType="primary" type="submit" [nzLoading]="saveMutation.isPending()">
+        Simpan
+      </button>
+      <button nz-button type="button" class="ml-sm" (click)="cancel()">Batal</button>
+    </div>
+  </form>
+</nz-card>

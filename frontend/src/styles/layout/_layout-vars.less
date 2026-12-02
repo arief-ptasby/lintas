@@ -1,0 +1,36 @@
+/* stylelint-disable selector-class-pattern -- ng-alain BEM class overrides */
+@layout-content-padding: 24px;
+
+@media (min-width: @mobile-min) {
+  .alain-default__aside {
+    width: var(--sidebar-width, 16rem) !important;
+  }
+
+  .alain-default__collapsed .alain-default__aside {
+    width: var(--sidebar-width-icon, 3rem) !important;
+  }
+
+  .alain-default__content {
+    margin-left: calc(var(--sidebar-width, 16rem) + @layout-content-padding) !important;
+  }
+
+  .alain-default__collapsed .alain-default__content {
+    margin-left: calc(var(--sidebar-width-icon, 3rem) + @layout-content-padding) !important;
+  }
+
+  .alain-default__header-logo {
+    width: var(--sidebar-width, 16rem);
+  }
+
+  .alain-default__collapsed .alain-default__header-logo {
+    width: var(--sidebar-width-icon, 3rem);
+  }
+
+  .footer-toolbar {
+    margin-left: var(--sidebar-width, 16rem) !important;
+  }
+
+  .alain-default__collapsed .footer-toolbar {
+    margin-left: var(--sidebar-width-icon, 3rem) !important;
+  }
+}

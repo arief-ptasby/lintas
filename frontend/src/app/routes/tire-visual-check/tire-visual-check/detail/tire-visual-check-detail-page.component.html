@@ -1,0 +1,505 @@
+<page-header [title]="item?.log_id ?? 'Detail TVC'" [extra]="headerActions() ?? null">
+  <nav class="tvc-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/tire-visual-check">Tire Visual Check</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    <button nz-button (click)="openPrint()">Cetak</button>
+    @if (item?.berita_acara; as ba) {
+      <button nz-button nzType="primary" class="ml-sm" (click)="openBaPrint(ba.id)">
+        Cetak BA NO GO
+      </button>
+    }
+    @if (canApprove() && isPending()) {
+      <button nz-button nzType="primary" class="ml-sm" (click)="openApprove()">Approve</button>
+      <button nz-button nzDanger class="ml-sm" (click)="openReject()">Reject</button>
+    }
+    @if (canCancel() && canShowCancel()) {
+      <button nz-button class="ml-sm" (click)="openCancel()">Cancel</button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="checkQuery.isPending()">
+  @if (item; as data) {
+    <nz-card class="tvc-detail__summary mb-md" nzSize="small">
+      <div class="tvc-detail__summary-top">
+        <div class="tvc-detail__badges">
+          <nz-tag [nzColor]="statusAkhirColor(data.status_akhir)"
+            >Hasil: {{ data.status_akhir }}</nz-tag
+          >
+          <nz-tag [nzColor]="statusApprovalColor(data.status_approval)">
+            Approval: {{ data.status_approval }}
+          </nz-tag>
+          @if (data.follow_up_status) {
+            <nz-tag [nzColor]="followUpStatusColor(data.follow_up_status)">
+              Follow-up: {{ data.follow_up_status }}
+              @if (data.follow_up_open_count) {
+                ({{ data.follow_up_open_count }} open)
+              }
+            </nz-tag>
+          }
+        </div>
+        <p class="tvc-detail__subtitle">
+          {{ data.fleet_code }} · {{ data.plate_number }}
+          @if (data.company_name) {
+            · {{ data.company_name }}
+          }
+        </p>
+      </div>
+
+      <div nz-row [nzGutter]="[16, 16]" class="tvc-detail__meta-grid">
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="tvc-detail__stat">
+            <div class="tvc-detail__stat-label">Inspector</div>
+            <div class="tvc-detail__stat-value">{{ data.inspector_name }}</div>
+            <div class="tvc-detail__stat-sub">{{ data.inspector_email }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="tvc-detail__stat">
+            <div class="tvc-detail__stat-label">Tanggal Inspeksi</div>
+            <div class="tvc-detail__stat-value">
+              {{ data.inspected_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="tvc-detail__stat">
+            <div class="tvc-detail__stat-label">Odometer</div>
+            <div class="tvc-detail__stat-value">{{ data.odometer }} KM</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="tvc-detail__stat">
+            <div class="tvc-detail__stat-label">Ban / Kritis / Non-kritis</div>
+            <div class="tvc-detail__stat-value">
+              {{ data.total_tires_checked }} / {{ data.total_critical_kurang }} /
+              {{ data.total_non_critical_kurang }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </nz-card>
+
+    <div nz-row [nzGutter]="16" class="mb-md">
+      @if (hasChassis()) {
+        <div nz-col [nzXs]="24" [nzLg]="hasSideInfo() ? 14 : 24">
+          <nz-card nzTitle="Layout Chassis">
+            <lintas-axle-chassis-visual
+              [axleTypes]="axleTypes()"
+              [tirePositions]="tirePositions()"
+              [code]="data.axle_code ?? ''"
+            />
+          </nz-card>
+        </div>
+      }
+
+      @if (hasSideInfo()) {
+        <div nz-col [nzXs]="24" [nzLg]="hasChassis() ? 10 : 24">
+          <div class="tvc-detail__side-stack">
+            @if (data.berita_acara; as ba) {
+              <nz-card nzTitle="Berita Acara" nzSize="small">
+                <div class="tvc-detail__ba">
+                  <nz-tag nzColor="error">NO GO</nz-tag>
+                  <div>
+                    <div>
+                      Nomor: <strong>{{ ba.document_number }}</strong>
+                    </div>
+                    <div class="tvc-detail__stat-sub">
+                      {{ ba.issued_at | date: 'dd MMM yyyy HH:mm' }}
+                    </div>
+                  </div>
+                </div>
+                <div class="tvc-detail__ba-actions">
+                  <button nz-button nzType="primary" nzSize="small" (click)="openBaPrint(ba.id)">
+                    Cetak BA NO GO
+                  </button>
+                  <a class="tvc-detail__ba-link" [routerLink]="['/berita-acara', ba.id]">
+                    Lihat detail Berita Acara
+                  </a>
+                </div>
+              </nz-card>
+            }
+
+            @if (data.general_notes) {
+              <nz-card nzTitle="Catatan Umum" nzSize="small">
+                <p class="tvc-detail__notes">{{ data.general_notes }}</p>
+              </nz-card>
+            }
+
+            @if (data.approver_name || data.approval_notes || data.cancelled_by) {
+              <nz-card nzTitle="Riwayat Approval" nzSize="small">
+                <div class="tvc-detail__history">
+                  @if (data.approver_name) {
+                    <div class="tvc-detail__history-row">
+                      <span class="tvc-detail__stat-label">Approver</span>
+                      <span>
+                        {{ data.approver_name }}
+                        @if (data.approver_email) {
+                          ({{ data.approver_email }})
+                        }
+                        @if (data.approved_at) {
+                          · {{ data.approved_at | date: 'dd MMM yyyy HH:mm' }}
+                        }
+                      </span>
+                    </div>
+                  }
+                  @if (data.approval_notes) {
+                    <div class="tvc-detail__history-row">
+                      <span class="tvc-detail__stat-label">Catatan</span>
+                      <span>{{ data.approval_notes }}</span>
+                    </div>
+                  }
+                  @if (data.cancelled_by) {
+                    <div class="tvc-detail__history-row">
+                      <span class="tvc-detail__stat-label">Dibatalkan</span>
+                      <span>
+                        {{ data.cancelled_by }}
+                        @if (data.cancelled_at) {
+                          · {{ data.cancelled_at | date: 'dd MMM yyyy HH:mm' }}
+                        }
+                        @if (data.cancel_reason) {
+                          · {{ data.cancel_reason }}
+                        }
+                      </span>
+                    </div>
+                  }
+                </div>
+              </nz-card>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (showFollowUpSection()) {
+      <nz-card nzTitle="Tindak Lanjut" class="mb-md">
+        @if (data.follow_up_status && data.follow_up_status !== 'CLOSED') {
+          <nz-alert
+            class="mb-md"
+            nzType="warning"
+            nzShowIcon
+            nzMessage="Masih ada tindak lanjut yang belum selesai untuk posisi bermasalah."
+          />
+        }
+        <nz-table [nzData]="followUps()" [nzFrontPagination]="false" nzSize="middle">
+          <thead>
+            <tr>
+              <th>Posisi</th>
+              <th>Serial</th>
+              <th>Komponen</th>
+              <th>Severity</th>
+              <th>Rekomendasi</th>
+              <th>Status</th>
+              <th nzWidth="140px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fu of followUps(); track fu.id) {
+              <tr>
+                <td>
+                  <strong>{{ fu.tire_position }}</strong>
+                </td>
+                <td>{{ fu.serial_number }}</td>
+                <td>
+                  @for (c of fu.triggering_components; track c.component) {
+                    <nz-tag [nzColor]="c.is_critical ? 'error' : 'warning'" class="mb-xs">
+                      {{ c.component }}
+                    </nz-tag>
+                  }
+                </td>
+                <td>
+                  <nz-tag [nzColor]="fu.severity === 'critical' ? 'error' : 'default'">
+                    {{ fu.severity }}
+                  </nz-tag>
+                </td>
+                <td>{{ actionLabel(fu.recommended_action) }}</td>
+                <td>
+                  <nz-tag [nzColor]="fu.status === 'OPEN' ? 'processing' : 'success'">
+                    {{ fu.status }}
+                  </nz-tag>
+                  @if (fu.action_type) {
+                    <div class="tvc-detail__stat-sub">{{ actionLabel(fu.action_type) }}</div>
+                  }
+                </td>
+                <td>
+                  @if (fu.status === 'OPEN' && canFollowUpExecute()) {
+                    <button nz-button nzType="primary" nzSize="small" (click)="openFollowUp(fu)">
+                      Tindak Lanjut
+                    </button>
+                  } @else if (fu.status === 'DONE') {
+                    <span class="tvc-detail__stat-sub">Selesai</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </nz-card>
+    }
+
+    <nz-card nzTitle="Detail per Posisi" class="mb-md">
+      @if (!positionEntries().length) {
+        <p class="tvc-detail__empty">Tidak ada posisi yang dicek.</p>
+      } @else {
+        @for (entry of positionEntries(); track entry.position) {
+          <div class="tvc-detail__position">
+            <div class="tvc-detail__position-header">
+              <div class="tvc-detail__position-title">
+                <strong>{{ entry.position }}</strong>
+                <span class="tvc-detail__position-serial">
+                  {{ entry.value.serial_number }} · {{ entry.value.brand ?? '—' }} ·
+                  {{ entry.value.size ?? '—' }}
+                </span>
+              </div>
+              <nz-tag
+                [nzColor]="
+                  entry.value.summary.kurang_kritis > 0
+                    ? 'error'
+                    : entry.value.summary.kurang_non_kritis > 0
+                      ? 'warning'
+                      : 'success'
+                "
+              >
+                OK {{ entry.value.summary.ok }} / Kritis {{ entry.value.summary.kurang_kritis }} /
+                Non-kritis {{ entry.value.summary.kurang_non_kritis }}
+              </nz-tag>
+            </div>
+
+            <div class="tvc-detail__position-chips">
+              <span class="tvc-detail__chip">RTD: {{ entry.value.rtd_aktual ?? '—' }} mm</span>
+              <span class="tvc-detail__chip">PSI: {{ entry.value.psi_aktual ?? '—' }}</span>
+              @if (entry.value.void_odo) {
+                <span class="tvc-detail__chip"
+                  >VOID ODO → {{ entry.value.km_akt_ban_baru ?? '—' }} KM</span
+                >
+              } @else {
+                <span class="tvc-detail__chip">KM ban: {{ entry.value.km_akt_ban ?? '—' }}</span>
+              }
+            </div>
+
+            <nz-table
+              [nzData]="componentEntries(entry.value)"
+              [nzFrontPagination]="false"
+              nzSize="small"
+            >
+              <thead>
+                <tr>
+                  <th>Komponen</th>
+                  <th>Status</th>
+                  <th>Catatan</th>
+                  <th>Extra</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (comp of componentEntries(entry.value); track comp[0]) {
+                  <tr>
+                    <td>
+                      {{ comp[0] }}
+                      @if (comp[1].is_kritis) {
+                        <nz-tag nzColor="error">CRITICAL</nz-tag>
+                      }
+                    </td>
+                    <td>
+                      <nz-tag [nzColor]="comp[1].status === 'Kurang' ? 'warning' : 'success'">
+                        {{ comp[1].status }}
+                      </nz-tag>
+                    </td>
+                    <td>{{ comp[1].catatan || '—' }}</td>
+                    <td>
+                      @if (comp[1].jumlah_baut != null) {
+                        Baut: {{ comp[1].jumlah_baut }}
+                      } @else if (comp[1].nilai_mm != null) {
+                        {{ comp[1].nilai_mm }} mm
+                      } @else if (comp[1].nilai_psi != null) {
+                        {{ comp[1].nilai_psi }} PSI
+                      } @else {
+                        —
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </nz-table>
+          </div>
+        }
+      }
+    </nz-card>
+
+    <div class="tvc-detail__footer">
+      <button nz-button (click)="back()">Kembali</button>
+    </div>
+  }
+</nz-spin>
+
+<nz-modal
+  [nzVisible]="approveModalVisible()"
+  nzTitle="Approve Tire Visual Check"
+  [nzOkLoading]="approveMutation.isPending()"
+  (nzOnCancel)="approveModalVisible.set(false)"
+  (nzOnOk)="submitApprove()"
+>
+  <ng-container *nzModalContent>
+    <label class="tvc-detail__filter-label">Final Status</label>
+    <nz-select
+      class="tvc-detail__filter-control mb-md"
+      [ngModel]="approveFinalStatus()"
+      (ngModelChange)="approveFinalStatus.set($event)"
+    >
+      <nz-option nzValue="GO" nzLabel="GO" />
+      <nz-option nzValue="NO GO" nzLabel="NO GO" />
+    </nz-select>
+    <label class="tvc-detail__filter-label">Catatan (opsional)</label>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="approveNotes()"
+      (ngModelChange)="approveNotes.set($event)"
+      placeholder="Catatan approval"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="rejectModalVisible()"
+  nzTitle="Reject Tire Visual Check"
+  [nzOkLoading]="rejectMutation.isPending()"
+  (nzOnCancel)="rejectModalVisible.set(false)"
+  (nzOnOk)="submitReject()"
+>
+  <ng-container *nzModalContent>
+    <label class="tvc-detail__filter-label">Alasan (wajib)</label>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="rejectNotes()"
+      (ngModelChange)="rejectNotes.set($event)"
+      placeholder="Alasan reject"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="cancelModalVisible()"
+  nzTitle="Cancel Tire Visual Check"
+  [nzOkLoading]="cancelMutation.isPending()"
+  (nzOnCancel)="cancelModalVisible.set(false)"
+  (nzOnOk)="submitCancel()"
+>
+  <ng-container *nzModalContent>
+    <label class="tvc-detail__filter-label">Alasan (opsional)</label>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="cancelReason()"
+      (ngModelChange)="cancelReason.set($event)"
+      placeholder="Alasan pembatalan"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="followUpModalVisible()"
+  nzTitle="Tindak Lanjut Ban"
+  [nzOkLoading]="followUpMutation.isPending()"
+  [nzOkDisabled]="!followUpAction()"
+  (nzOnCancel)="followUpModalVisible.set(false)"
+  (nzOnOk)="submitFollowUp()"
+  nzWidth="560px"
+>
+  <ng-container *nzModalContent>
+    @if (selectedFollowUp(); as fu) {
+      <p class="mb-md">
+        <strong>{{ fu.tire_position }}</strong> · {{ fu.serial_number }}
+      </p>
+
+      <label class="tvc-detail__filter-label">Pilih aksi</label>
+      <nz-radio-group
+        class="mb-md"
+        style="display: flex; flex-direction: column; gap: 8px"
+        [ngModel]="followUpAction()"
+        (ngModelChange)="followUpAction.set($event)"
+      >
+        @for (action of fu.allowed_actions; track action) {
+          <label nz-radio [nzValue]="action">
+            {{ actionLabel(action) }}
+            @if (action === fu.recommended_action) {
+              <nz-tag nzColor="blue" class="ml-sm">Rekomendasi</nz-tag>
+            }
+          </label>
+        }
+      </nz-radio-group>
+
+      @if (needsUnmountFields()) {
+        <label class="tvc-detail__filter-label">Odometer lepas</label>
+        <input
+          nz-input
+          type="number"
+          class="mb-md"
+          [ngModel]="followUpOdometer()"
+          (ngModelChange)="followUpOdometer.set($event === '' || $event == null ? null : +$event)"
+        />
+
+        @if (followUpAction() !== 'LEPAS_AFKIR') {
+          <label class="tvc-detail__filter-label">Kondisi akhir</label>
+          <nz-select
+            class="tvc-detail__filter-control mb-md"
+            [ngModel]="followUpCondition()"
+            (ngModelChange)="followUpCondition.set($event)"
+          >
+            <nz-option nzValue="Baru" nzLabel="Baru" />
+            <nz-option nzValue="Vulkanisir" nzLabel="Vulkanisir" />
+          </nz-select>
+        }
+      }
+
+      @if (followUpAction() === 'VULKANISIR') {
+        <label class="tvc-detail__filter-label">Vendor</label>
+        <input
+          nz-input
+          class="mb-md"
+          [ngModel]="followUpVendor()"
+          (ngModelChange)="followUpVendor.set($event)"
+          placeholder="Nama vendor vulkanisir"
+        />
+        <label class="tvc-detail__filter-label">Tanggal kirim</label>
+        <nz-date-picker
+          class="mb-md"
+          style="width: 100%"
+          [ngModel]="followUpSentAt()"
+          (ngModelChange)="followUpSentAt.set($event)"
+          nzShowTime
+        />
+      }
+
+      @if (followUpAction() === 'MONITOR') {
+        <label class="tvc-detail__filter-label">Monitor sampai</label>
+        <nz-date-picker
+          class="mb-md"
+          style="width: 100%"
+          [ngModel]="followUpMonitorUntil()"
+          (ngModelChange)="followUpMonitorUntil.set($event)"
+        />
+      }
+
+      <label class="tvc-detail__filter-label">
+        Catatan
+        @if (followUpAction() === 'PERBAIKAN_DI_TEMPAT' || followUpAction() === 'MONITOR') {
+          (wajib)
+        } @else {
+          (opsional)
+        }
+      </label>
+      <textarea
+        nz-input
+        rows="3"
+        [ngModel]="followUpNotes()"
+        (ngModelChange)="followUpNotes.set($event)"
+        placeholder="Catatan tindak lanjut"
+      ></textarea>
+    }
+  </ng-container>
+</nz-modal>

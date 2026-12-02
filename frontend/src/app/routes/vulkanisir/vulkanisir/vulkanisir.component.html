@@ -1,0 +1,37 @@
+<page-header title="Vulkanisir" />
+
+<lintas-table-filters-card
+  [visible]="filtersVisible()"
+  (apply)="applyFilters()"
+  (reset)="resetFilters()"
+>
+  <div nz-row [nzGutter]="16">
+    <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+      <label class="vulkanisir__filter-label">Status</label>
+      <nz-select
+        class="vulkanisir__filter-control"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        nzAllowClear
+        nzPlaceHolder="Semua status"
+      >
+        @for (option of statusOptions; track option.value) {
+          <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+        }
+      </nz-select>
+    </div>
+  </div>
+</lintas-table-filters-card>
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  [extraQuery]="filterQuery()"
+  [hasFilters]="true"
+  [filtersVisible]="filtersVisible()"
+  (filtersVisibleChange)="onFiltersVisibleChange($event)"
+  searchPlaceholder="Cari log ID / seri / emboss / vendor..."
+  (action)="onTableAction($event)"
+/>

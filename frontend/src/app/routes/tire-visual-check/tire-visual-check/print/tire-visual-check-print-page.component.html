@@ -1,0 +1,104 @@
+<div class="tvc-print">
+  <div class="no-print tvc-print__toolbar">
+    <a nz-button routerLink="/tire-visual-check/{{ checkId() }}">Kembali</a>
+    <button nz-button nzType="primary" [disabled]="!item" (click)="print()">Cetak / PDF</button>
+  </div>
+
+  <nz-spin [nzSpinning]="checkQuery.isPending()">
+    @if (item; as data) {
+      <article class="tvc-print__sheet">
+        <header class="tvc-print__header">
+          <h1>Tire Visual Check</h1>
+          <p>{{ data.log_id }}</p>
+          <div class="tvc-print__badges">
+            <span
+              >Hasil: <strong>{{ data.status_akhir }}</strong></span
+            >
+            <span
+              >Approval: <strong>{{ data.status_approval }}</strong></span
+            >
+          </div>
+        </header>
+
+        <section class="tvc-print__meta">
+          <div><span>ID MT</span>{{ data.fleet_code }}</div>
+          <div><span>Nopol</span>{{ data.plate_number }}</div>
+          <div><span>Perusahaan</span>{{ data.company_name || '—' }}</div>
+          <div><span>Axle</span>{{ data.axle_code || '—' }}</div>
+          <div><span>Odometer</span>{{ data.odometer }} KM</div>
+          <div><span>Inspector</span>{{ data.inspector_name }}</div>
+          <div><span>Tanggal</span>{{ data.inspected_at | date: 'dd MMM yyyy HH:mm' }}</div>
+          <div><span>Ban dicek</span>{{ data.total_tires_checked }}</div>
+          <div><span>Kurang kritis</span>{{ data.total_critical_kurang }}</div>
+          <div><span>Kurang non-kritis</span>{{ data.total_non_critical_kurang }}</div>
+        </section>
+
+        @if (data.berita_acara) {
+          <p class="tvc-print__ba">
+            Berita Acara: <strong>{{ data.berita_acara.document_number }}</strong> ({{
+              data.berita_acara.issued_at | date: 'dd MMM yyyy'
+            }})
+          </p>
+        }
+
+        @for (entry of positionEntries(); track entry.position) {
+          <section class="tvc-print__position">
+            <h2>
+              {{ entry.position }} — {{ entry.value.serial_number }}
+              <small>{{ entry.value.brand }} · {{ entry.value.size }}</small>
+            </h2>
+            <p>
+              RTD {{ entry.value.rtd_aktual ?? '—' }} mm · PSI {{ entry.value.psi_aktual ?? '—' }} ·
+              KM
+              {{ entry.value.km_akt_ban ?? '—' }}
+              @if (entry.value.void_odo) {
+                · VOID ODO → {{ entry.value.km_akt_ban_baru }}
+              }
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Komponen</th>
+                  <th>Status</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (comp of componentEntries(entry.value); track comp[0]) {
+                  <tr>
+                    <td>
+                      {{ comp[0] }}
+                      @if (comp[1].is_kritis) {
+                        <em>CRITICAL</em>
+                      }
+                    </td>
+                    <td>{{ comp[1].status }}</td>
+                    <td>{{ comp[1].catatan || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+
+        @if (data.general_notes) {
+          <section>
+            <h2>Catatan Umum</h2>
+            <p>{{ data.general_notes }}</p>
+          </section>
+        }
+
+        <footer class="tvc-print__sign">
+          <div>
+            <p>Inspector</p>
+            <p class="tvc-print__sign-name">{{ data.inspector_name }}</p>
+          </div>
+          <div>
+            <p>Approver</p>
+            <p class="tvc-print__sign-name">{{ data.approver_name || '………………' }}</p>
+          </div>
+        </footer>
+      </article>
+    }
+  </nz-spin>
+</div>

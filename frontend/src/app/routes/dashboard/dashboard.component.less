@@ -1,0 +1,432 @@
+.dashboard {
+  padding-top: 24px;
+  padding-bottom: 8px;
+
+  @media (max-width: 767px) {
+    padding-top: 16px;
+  }
+}
+
+.dashboard__row {
+  margin-bottom: 16px;
+
+  &--last {
+    margin-bottom: 0;
+  }
+}
+
+.dashboard-card--error {
+  margin-bottom: 16px;
+}
+
+.dashboard-stat-skeleton,
+.dashboard-pipeline-skeleton {
+  display: block;
+  min-height: 108px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.dashboard-chart-skeleton {
+  display: block;
+  width: 100%;
+
+  &--lg {
+    min-height: 320px;
+  }
+
+  &--md {
+    min-height: 260px;
+  }
+}
+
+// ── Shared card shell ──────────────────────────────────────────
+.dashboard-card {
+  position: relative;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 4px 20px color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+}
+
+.dashboard-card__header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  &--relative {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.dashboard-card__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.dashboard-card__subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+// ── Pending actions ────────────────────────────────────────────
+.dashboard-card--pending {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-pending-list {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-pending-list__item {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.dashboard-pending-list__link {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 0;
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.dashboard-pending-list__item:first-child .dashboard-pending-list__link {
+  padding-top: 0;
+}
+
+.dashboard-pending-list__item:last-child .dashboard-pending-list__link {
+  padding-bottom: 0;
+}
+
+.dashboard-pending-list__left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.dashboard-pending-list__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--muted);
+
+  [nz-icon] {
+    font-size: 16px;
+    color: var(--muted-foreground);
+  }
+
+  &--error {
+    background: var(--destructive-subtle);
+
+    [nz-icon] {
+      color: var(--destructive);
+    }
+  }
+
+  &--warning {
+    background: var(--warning-subtle);
+
+    [nz-icon] {
+      color: var(--warning);
+    }
+  }
+
+  &--processing {
+    background: var(--info-subtle);
+
+    [nz-icon] {
+      color: var(--info);
+    }
+  }
+}
+
+.dashboard-pending-list__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+// ── Alert feed ─────────────────────────────────────────────────
+.dashboard-alert-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-alert-list__item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+}
+
+.dashboard-alert-list__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+
+  [nz-icon] {
+    font-size: 16px;
+  }
+
+  &--error {
+    color: var(--destructive);
+    background: var(--destructive-subtle);
+  }
+
+  &--warning {
+    color: var(--warning);
+    background: var(--warning-subtle);
+  }
+
+  &--default {
+    color: var(--muted-foreground);
+    background: var(--muted);
+  }
+}
+
+.dashboard-alert-list__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-alert-list__top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+
+  strong {
+    font-size: 13px;
+    color: var(--foreground);
+  }
+}
+
+.dashboard-alert-list__desc {
+  margin: 0 0 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.dashboard-alert-list__time {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  opacity: 0.8;
+}
+
+// ── Table ──────────────────────────────────────────────────────
+.dashboard-table-wrap {
+  overflow-x: auto;
+  margin: 0 -20px -20px;
+
+  ::ng-deep {
+    .ant-table {
+      background: transparent;
+    }
+
+    .ant-table-thead > tr > th {
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--muted);
+    }
+
+    .ant-table-tbody > tr > td {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ant-table-tbody > tr:hover > td {
+      background: var(--table-row-hover);
+    }
+  }
+}
+
+.dashboard-table__muted {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+// ── Critical fleet ranking ─────────────────────────────────────
+.dashboard-critical-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-critical-list__item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+}
+
+.dashboard-critical-list__rank {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-subtle);
+}
+
+.dashboard-critical-list__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-critical-list__top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+
+  strong {
+    font-size: 13px;
+    color: var(--foreground);
+  }
+}
+
+// ── Pipeline footer cards ──────────────────────────────────────
+.dashboard-pipeline-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+}
+
+.dashboard-pipeline-card__header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.dashboard-pipeline-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+
+  [nz-icon] {
+    font-size: 18px;
+  }
+}
+
+.dashboard-pipeline-card__value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--foreground);
+}
+
+.dashboard-pipeline-card__label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.dashboard-pipeline-card__bar {
+  overflow: hidden;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--muted);
+}
+
+.dashboard-pipeline-card__fill {
+  height: 100%;
+  border-radius: 99px;
+  opacity: 0.85;
+  transition: width 0.6s ease;
+}
+
+// ── Responsive ─────────────────────────────────────────────────
+@media (max-width: 767px) {
+  .dashboard-card {
+    padding: 16px;
+  }
+
+  .dashboard-table-wrap {
+    margin: 0 -16px -16px;
+  }
+}

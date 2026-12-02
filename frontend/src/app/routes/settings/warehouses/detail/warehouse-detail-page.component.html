@@ -1,0 +1,147 @@
+<page-header [title]="warehouse?.name ?? 'Detail Gudang'" [extra]="headerActions() ?? null">
+  <nav class="warehouse-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/warehouses">Gudang</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate()) {
+      <button nz-button nzType="primary" (click)="edit()">Edit Gudang</button>
+    }
+    @if (canDelete()) {
+      <button
+        nz-button
+        nzDanger
+        nz-popconfirm
+        nzPopconfirmTitle="Nonaktifkan gudang ini?"
+        (nzOnConfirm)="remove()"
+      >
+        Nonaktifkan
+      </button>
+    }
+  </ng-template>
+
+  <ng-template #stockCardExtraTpl>
+    <button nz-button nzType="primary" nzSize="small" (click)="addBan()">Tambah Ban</button>
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="warehouseQuery.isPending()">
+  @if (warehouse; as item) {
+    <div nz-row [nzGutter]="16" class="warehouse-detail__layout">
+      <div nz-col [nzXs]="24" [nzLg]="8">
+        <nz-card nzTitle="Informasi Gudang" class="warehouse-detail__identity">
+          <div class="warehouse-detail__field">
+            <span class="warehouse-detail__label">Kode</span>
+            <span>{{ item.code }}</span>
+          </div>
+          <div class="warehouse-detail__field">
+            <span class="warehouse-detail__label">Nama</span>
+            <span>{{ item.name }}</span>
+          </div>
+          <div class="warehouse-detail__field">
+            <span class="warehouse-detail__label">Regional</span>
+            <span>{{ item.regional.name }}</span>
+          </div>
+          <div class="warehouse-detail__field">
+            <span class="warehouse-detail__label">Terminal</span>
+            <span>{{ item.terminal.name }}</span>
+          </div>
+          <div class="warehouse-detail__field">
+            <span class="warehouse-detail__label">Status</span>
+            <nz-tag [nzColor]="item.is_active ? 'success' : 'default'">
+              {{ item.is_active ? 'Aktif' : 'Nonaktif' }}
+            </nz-tag>
+          </div>
+        </nz-card>
+        <button nz-button class="warehouse-detail__back" (click)="back()">Kembali</button>
+      </div>
+
+      <div nz-col [nzXs]="24" [nzLg]="16">
+        <nz-card
+          [nzTitle]="stockTitle()"
+          [nzExtra]="canReadBans() && canCreateBan() ? stockCardExtra() : undefined"
+        >
+          @if (!canReadBans()) {
+            <nz-alert
+              nzType="warning"
+              nzShowIcon
+              nzMessage="Tidak punya akses Data Ban"
+              nzDescription="Anda memerlukan permission inventory_bans.read untuk melihat stok ban di gudang ini."
+            />
+          } @else {
+            <div nz-row [nzGutter]="12" class="warehouse-detail__filters">
+              <div nz-col [nzXs]="24" [nzSm]="10">
+                <label class="warehouse-detail__filter-label">Kondisi</label>
+                <lintas-select
+                  [ngModel]="conditionFilter()"
+                  (ngModelChange)="onConditionChange($event)"
+                  [options]="conditionOptions"
+                  placeHolder="Semua kondisi"
+                />
+              </div>
+              <div nz-col [nzXs]="24" [nzSm]="14">
+                <label class="warehouse-detail__filter-label">Cari</label>
+                <input
+                  nz-input
+                  [ngModel]="searchQ()"
+                  (ngModelChange)="onSearchChange($event)"
+                  placeholder="No seri / embos / merk..."
+                />
+              </div>
+            </div>
+
+            <nz-spin [nzSpinning]="bansQuery.isPending() || bansQuery.isFetching()">
+              @if (bans; as stock) {
+                @if (stock.data.length === 0) {
+                  <p class="warehouse-detail__empty">Belum ada ban tersedia di gudang ini</p>
+                } @else {
+                  <nz-table
+                    [nzData]="stock.data"
+                    [nzFrontPagination]="false"
+                    [nzTotal]="stock.total"
+                    [nzPageIndex]="stock.current_page"
+                    [nzPageSize]="stock.per_page"
+                    [nzShowPagination]="showBanPagination()"
+                    (nzPageIndexChange)="onBanPageChange($event)"
+                    nzSize="small"
+                  >
+                    <thead>
+                      <tr>
+                        <th>No Seri</th>
+                        <th>Embos</th>
+                        <th>Merk / Ukuran</th>
+                        <th>Kondisi</th>
+                        <th>KM</th>
+                        <th>Vulkanisir ke-</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (ban of stock.data; track ban.id) {
+                        <tr>
+                          <td>
+                            <a [routerLink]="['/inventory-ban', ban.id]">{{ ban.serial_number }}</a>
+                          </td>
+                          <td>{{ ban.emboss_number }}</td>
+                          <td>{{ ban.brand }} / {{ ban.tire_size.dimension }}</td>
+                          <td>{{ ban.condition }}</td>
+                          <td>{{ ban.odometer_km | number }}</td>
+                          <td>{{ ban.retread_count }}</td>
+                          <td>
+                            <a [routerLink]="['/inventory-ban', ban.id]">Detail</a>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </nz-table>
+                }
+              }
+            </nz-spin>
+          }
+        </nz-card>
+      </div>
+    </div>
+  }
+</nz-spin>

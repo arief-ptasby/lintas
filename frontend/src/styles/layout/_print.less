@@ -1,0 +1,50 @@
+@media print {
+  .alain-default__header,
+  .alain-default__aside,
+  .alain-default__aside-link,
+  reuse-tab,
+  .no-print,
+  .page-header {
+    display: none !important;
+  }
+
+  .alain-default__content,
+  .alain-default__fixed .alain-default__content,
+  .alain-default__collapsed .alain-default__content {
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body,
+  .alain-default,
+  .alain-default__content {
+    color: #111 !important;
+    background: #fff !important;
+  }
+
+  /* Isolate printable sheet even if layout chrome remains in the DOM. */
+  body * {
+    visibility: hidden !important;
+  }
+
+  .tvc-print__sheet,
+  .tvc-print__sheet *,
+  .ba-print__sheet,
+  .ba-print__sheet * {
+    visibility: visible !important;
+  }
+
+  .tvc-print__sheet,
+  .ba-print__sheet {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+}

@@ -1,0 +1,140 @@
+<page-header [title]="isEdit() ? 'Edit Armada' : 'Tambah Armada'" />
+
+<nz-card class="lintas-form-card">
+  <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Fleet Code</nz-form-label>
+          <nz-form-control nzErrorTip="Fleet code wajib diisi">
+            <input nz-input formControlName="fleet_code" placeholder="Contoh: MT-001" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Nomor Polisi</nz-form-label>
+          <nz-form-control nzErrorTip="Nomor polisi wajib diisi">
+            <input nz-input formControlName="plate_number" placeholder="Contoh: B 1234 ABC" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Regional</nz-form-label>
+          <nz-form-control nzErrorTip="Regional wajib dipilih">
+            <lintas-select
+              formControlName="regional_id"
+              [options]="regionalOptions"
+              placeHolder="Pilih regional"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Terminal</nz-form-label>
+          <nz-form-control nzErrorTip="Terminal wajib dipilih">
+            <lintas-select
+              formControlName="terminal_id"
+              [options]="terminalOptions"
+              placeHolder="Pilih terminal"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Perusahaan</nz-form-label>
+          <nz-form-control nzErrorTip="Perusahaan wajib dipilih">
+            <lintas-select
+              formControlName="company_id"
+              [options]="companyOptions"
+              placeHolder="Pilih perusahaan"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Kepemilikan</nz-form-label>
+          <nz-form-control>
+            <lintas-select
+              formControlName="ownership"
+              [options]="ownershipOptions"
+              placeHolder="Pilih kepemilikan"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Status MT</nz-form-label>
+          <nz-form-control>
+            <lintas-select
+              formControlName="mt_status"
+              [options]="mtStatusOptions"
+              placeHolder="Pilih status MT"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Odometer</nz-form-label>
+          <nz-form-control nzErrorTip="Odometer wajib diisi">
+            <input nz-input type="number" formControlName="odometer" min="0" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Tipe Axle</nz-form-label>
+          <nz-form-control nzErrorTip="Tipe axle wajib dipilih">
+            <lintas-select
+              formControlName="axle_id"
+              [options]="axleOptions"
+              placeHolder="Pilih tipe axle"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Kapasitas</nz-form-label>
+          <nz-form-control nzErrorTip="Kapasitas wajib diisi">
+            <input nz-input formControlName="capacity" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Status</nz-form-label>
+          <nz-form-control>
+            <lintas-select
+              formControlName="status"
+              [options]="statusOptions"
+              placeHolder="Pilih status"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      @if (isEdit()) {
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-control>
+              <label nz-checkbox formControlName="is_active">Aktif</label>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      }
+    </div>
+
+    <div class="lintas-form-card__actions">
+      <button nz-button nzType="primary" type="submit" [nzLoading]="saveMutation.isPending()">
+        Simpan Armada
+      </button>
+      <button nz-button type="button" class="ml-sm" (click)="cancel()">Batal</button>
+    </div>
+  </form>
+</nz-card>

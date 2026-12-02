@@ -1,0 +1,24 @@
+# Toolchain lokal (Node/PostgreSQL installer — jangan di-commit)
+.tools/
+
+# Backend (lihat juga backend/.gitignore)
+backend/node_modules/
+backend/dist/
+backend/coverage/
+backend/uploads/
+backend/.env
+backend/.env.local
+backend/.env.*.local
+
+# Frontend (lihat juga frontend/.gitignore)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/tmp/
+frontend/.pnpm-store/
+
+# OS / log
+.DS_Store
+Thumbs.db
+*.log

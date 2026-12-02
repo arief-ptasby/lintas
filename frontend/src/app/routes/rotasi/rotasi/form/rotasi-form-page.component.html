@@ -1,0 +1,147 @@
+<page-header [title]="isEdit() ? 'Edit Rotasi Ban' : 'Tambah Rotasi Ban'">
+  <nav class="rotasi-form__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/rotasi">Rotasi Ban</a>
+    <span aria-hidden="true"> / </span>
+    <span>{{ isEdit() ? 'Edit' : 'Tambah' }}</span>
+  </nav>
+</page-header>
+
+<nz-spin [nzSpinning]="isEdit() && detailQuery.isPending()">
+  <div nz-row [nzGutter]="16">
+    <div nz-col [nzXs]="24" [nzLg]="12">
+      <nz-card nzTitle="Armada Asal" class="mb-md" nzSize="small">
+        <label class="rotasi-form__label">Pilih armada (punya ban terpasang)</label>
+        <lintas-select
+          [ngModel]="sourceVehicleId()"
+          (ngModelChange)="onSourceVehicleChange($event)"
+          [options]="sourceOptions()"
+          placeHolder="Cari ID MT / nopol..."
+          [showSearch]="true"
+        />
+
+        <nz-spin [nzSpinning]="loadingSource()">
+          @if (sourceData(); as data) {
+            <div class="rotasi-form__chassis">
+              <p class="rotasi-form__hint">Klik posisi ban asal</p>
+              <lintas-axle-chassis-visual
+                [axleTypes]="sourceAxleTypes()"
+                [tirePositions]="sourceTirePositions()"
+                [code]="data.axle.code"
+                [interactive]="true"
+                [selectedPosition]="sourcePosition()"
+                [positionStatus]="sourceStatusMap()"
+                (positionSelect)="onSourcePositionSelect($event)"
+              />
+              @if (sourcePosition()) {
+                <p class="rotasi-form__selection">
+                  Asal: <strong>{{ sourcePosition() }}</strong> ·
+                  {{ sourceSerial() }}
+                </p>
+              }
+            </div>
+          }
+        </nz-spin>
+      </nz-card>
+    </div>
+
+    <div nz-col [nzXs]="24" [nzLg]="12">
+      <nz-card nzTitle="Armada Tujuan" class="mb-md" nzSize="small">
+        <label class="rotasi-form__label">Pilih armada tujuan</label>
+        <lintas-select
+          [ngModel]="targetVehicleId()"
+          (ngModelChange)="onTargetVehicleChange($event)"
+          [options]="targetOptions()"
+          placeHolder="Cari ID MT / nopol..."
+          [showSearch]="true"
+        />
+
+        <nz-spin [nzSpinning]="loadingTarget()">
+          @if (targetData(); as data) {
+            <div class="rotasi-form__chassis">
+              <p class="rotasi-form__hint">
+                Klik posisi tujuan (boleh kosong = pindah, terisi = swap)
+              </p>
+              <lintas-axle-chassis-visual
+                [axleTypes]="targetAxleTypes()"
+                [tirePositions]="targetTirePositions()"
+                [code]="data.axle.code"
+                [interactive]="true"
+                [selectedPosition]="targetPosition()"
+                [positionStatus]="targetStatusMap()"
+                (positionSelect)="onTargetPositionSelect($event)"
+              />
+              @if (targetPosition()) {
+                <p class="rotasi-form__selection">
+                  Tujuan: <strong>{{ targetPosition() }}</strong>
+                  @if (targetSerialPreview(); as seri) {
+                    · swap dengan {{ seri }}
+                  } @else {
+                    · posisi kosong
+                  }
+                </p>
+              }
+            </div>
+          }
+        </nz-spin>
+      </nz-card>
+    </div>
+  </div>
+
+  <nz-card nzTitle="Keterangan & Foto" class="mb-md" nzSize="small">
+    <label class="rotasi-form__label">Keterangan</label>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="notes()"
+      (ngModelChange)="notes.set($event)"
+      placeholder="Opsional"
+    ></textarea>
+
+    @if (!isEdit()) {
+      <div nz-row [nzGutter]="16" class="mt-md">
+        <div nz-col [nzXs]="24" [nzMd]="12">
+          <label class="rotasi-form__label">Foto sebelum (max 5)</label>
+          <nz-upload
+            nzListType="picture"
+            [nzBeforeUpload]="beforeUploadBefore"
+            [nzMultiple]="true"
+            [nzLimit]="5"
+          >
+            <button nz-button type="button">
+              <span nz-icon nzType="upload"></span>
+              Upload
+            </button>
+          </nz-upload>
+        </div>
+        <div nz-col [nzXs]="24" [nzMd]="12">
+          <label class="rotasi-form__label">Foto sesudah (max 5)</label>
+          <nz-upload
+            nzListType="picture"
+            [nzBeforeUpload]="beforeUploadAfter"
+            [nzMultiple]="true"
+            [nzLimit]="5"
+          >
+            <button nz-button type="button">
+              <span nz-icon nzType="upload"></span>
+              Upload
+            </button>
+          </nz-upload>
+        </div>
+      </div>
+    }
+  </nz-card>
+
+  <div class="rotasi-form__actions">
+    <button nz-button type="button" (click)="back()">Batal</button>
+    <button
+      nz-button
+      nzType="primary"
+      type="button"
+      class="ml-sm"
+      [nzLoading]="saveMutation.isPending()"
+      (click)="submit()"
+    >
+      {{ isEdit() ? 'Simpan' : 'Ajukan Rotasi' }}
+    </button>
+  </div>
+</nz-spin>

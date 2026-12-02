@@ -1,0 +1,142 @@
+// KIB enterprise design tokens (PT Karya Indah Buana)
+:root,
+[data-theme='light'] {
+  // Layout
+  --sidebar-width: 16rem;
+  --sidebar-width-icon: 3rem;
+  --radius: 0.5rem;
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+
+  // Brand primitives (reference only — prefer semantic tokens in components)
+  --brand-blue-light: #94d7f4;
+  --brand-blue: #003fde;
+  --brand-blue-dark: #001e6d;
+  --brand-red: #f00;
+  --brand-yellow: #ffe500;
+  --brand-black: #000;
+
+  // Blue scale
+  --blue-50: #eef4ff;
+  --blue-100: #d6ebfc;
+  --blue-200: #94d7f4;
+  --blue-300: #5ba8e8;
+  --blue-400: #2b6be8;
+  --blue-500: #003fde;
+  --blue-600: #0035b8;
+  --blue-700: #002a94;
+  --blue-800: #001e6d;
+  --blue-900: #00124a;
+
+  // Surfaces
+  --background: #eceef1;
+  --foreground: #1a2332;
+  // Off-white surface — not pure #fff
+  --card: #fafbfc;
+  --card-foreground: #1a2332;
+  --muted: #f2f3f5;
+  --muted-foreground: #5c6b82;
+  --border: #d5dae0;
+  --input: #d5dae0;
+  --ring: #94d7f4;
+  --accent: #eef4ff;
+  --accent-foreground: #1a2332;
+
+  // Primary
+  --primary: #003fde;
+  --primary-hover: #002a94;
+  --primary-active: #001e6d;
+  --primary-foreground: #fff;
+  --primary-subtle: #eef4ff;
+
+  // Secondary
+  --secondary: #fafbfc;
+  --secondary-foreground: #1a2332;
+
+  // Semantic states
+  --destructive: #c00;
+  --destructive-foreground: #fff;
+  --destructive-subtle: #fff0f0;
+  --success: #0e7c6b;
+  --success-foreground: #fff;
+  --success-subtle: #e6f5f2;
+  --warning: #9a7b00;
+  --warning-foreground: #1a2332;
+  --warning-subtle: #fffbe6;
+  --info: #003fde;
+  --info-foreground: #fff;
+  --info-subtle: #eef4ff;
+
+  // Links
+  --link: #003fde;
+  --link-hover: #001e6d;
+
+  // Sidebar
+  --sidebar-background: #fafbfc;
+  --sidebar-foreground: #1a2332;
+  --sidebar-border: #d5dae0;
+  --sidebar-accent: color-mix(in srgb, #003fde 10%, #fafbfc);
+  --sidebar-accent-foreground: #001e6d;
+  --sidebar-primary: #003fde;
+  --sidebar-muted: #5c6b82;
+
+  // Charts
+  --chart-1: #003fde;
+  --chart-2: #001e6d;
+  --chart-3: #94d7f4;
+  --chart-4: #0e7c6b;
+  --chart-5: #9a7b00;
+
+  // Interaction
+  --table-row-hover: #f3f4f6;
+  --alain-default-heading-border: var(--border);
+}
+
+[data-theme='dark'] {
+  --background: #121820;
+  --foreground: #e8edf4;
+  --card: #1a2030;
+  --card-foreground: #e8edf4;
+  --muted: #1e2636;
+  --muted-foreground: #94a3b8;
+  --border: #2a3344;
+  --input: #2a3344;
+  --ring: color-mix(in srgb, #94d7f4 50%, transparent);
+  --accent: #1e2636;
+  --accent-foreground: #e8edf4;
+  --primary: #4d7aff;
+  --primary-hover: #6b93ff;
+  --primary-active: #4d7aff;
+  --primary-foreground: #fff;
+  --primary-subtle: color-mix(in srgb, #003fde 15%, #1a2030);
+  --secondary: #1a2030;
+  --secondary-foreground: #e8edf4;
+  --destructive: #f44;
+  --destructive-foreground: #fff;
+  --destructive-subtle: color-mix(in srgb, #f00 12%, #1a2030);
+  --success: #2db89e;
+  --success-foreground: #fff;
+  --success-subtle: color-mix(in srgb, #0e7c6b 15%, #1a2030);
+  --warning: #d4af37;
+  --warning-foreground: #e8edf4;
+  --warning-subtle: color-mix(in srgb, #ffe500 10%, #1a2030);
+  --info: #4d7aff;
+  --info-foreground: #fff;
+  --info-subtle: color-mix(in srgb, #003fde 15%, #1a2030);
+  --link: #6b93ff;
+  --link-hover: #94d7f4;
+  --sidebar-background: #0f1419;
+  --sidebar-foreground: #e8edf4;
+  --sidebar-border: #2a3344;
+  --sidebar-accent: color-mix(in srgb, #4d7aff 12%, #0f1419);
+  --sidebar-accent-foreground: #e8edf4;
+  --sidebar-primary: #4d7aff;
+  --sidebar-muted: #94a3b8;
+  --chart-1: #4d7aff;
+  --chart-2: #94d7f4;
+  --chart-3: #001e6d;
+  --chart-4: #2db89e;
+  --chart-5: #d4af37;
+  --table-row-hover: #1e2636;
+  --alain-default-heading-border: var(--border);
+}

@@ -1,0 +1,114 @@
+.lintas-axle-chassis-visual {
+  display: block;
+  width: 100%;
+
+  &__panel {
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  &__svg {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+  }
+
+  &__overlay {
+    pointer-events: none;
+  }
+
+  &__front-label {
+    pointer-events: none;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    fill: #9ca3af;
+  }
+
+  &__axle-no {
+    font-size: 12px;
+    font-weight: 800;
+    fill: #1a1a1a;
+  }
+
+  &__tire-label {
+    font-size: 11px;
+    font-weight: 800;
+    paint-order: stroke;
+    fill: #1a1a1a;
+    stroke: #fff;
+    stroke-width: 2.5px;
+
+    &--spare {
+      fill: #92400e;
+    }
+
+    &--active {
+      fill: #2563eb;
+    }
+  }
+
+  &__tire-group {
+    cursor: default;
+
+    &--interactive {
+      cursor: pointer;
+    }
+
+    &--active {
+      filter: drop-shadow(0 0 5px rgb(37 99 235 / 40%));
+    }
+
+    &--empty rect:first-of-type,
+    &--empty circle:first-of-type {
+      fill: #fff !important;
+      stroke: #9ca3af;
+      stroke-dasharray: 4 3;
+    }
+
+    &--pending rect:first-of-type,
+    &--pending circle:first-of-type {
+      fill: #e5e7eb !important;
+      stroke: #6b7280;
+    }
+
+    &--ok rect:first-of-type,
+    &--ok circle:first-of-type {
+      fill: #bbf7d0 !important;
+      stroke: #15803d;
+    }
+
+    &--warn rect:first-of-type,
+    &--warn circle:first-of-type {
+      fill: #fde68a !important;
+      stroke: #b45309;
+    }
+
+    &--danger rect:first-of-type,
+    &--danger circle:first-of-type {
+      fill: #fecaca !important;
+      stroke: #b91c1c;
+    }
+  }
+
+  &__highlight-ring {
+    animation: chassis-ring-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes chassis-ring-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}

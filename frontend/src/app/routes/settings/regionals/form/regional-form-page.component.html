@@ -1,0 +1,39 @@
+<page-header [title]="isEdit() ? 'Edit Regional' : 'Tambah Regional'" />
+
+<nz-card class="lintas-form-card">
+  <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical" class="regional-form">
+    <nz-form-item>
+      <nz-form-label nzRequired>Regional Code</nz-form-label>
+      <nz-form-control nzErrorTip="Regional code wajib diisi">
+        <input nz-input formControlName="code" placeholder="Contoh: MOR-7" />
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label nzRequired>Regional Name</nz-form-label>
+      <nz-form-control nzErrorTip="Nama regional wajib diisi">
+        <input nz-input formControlName="name" placeholder="Contoh: MOR VII Pertamina" />
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label nzRequired>Terminal</nz-form-label>
+      <nz-form-control nzErrorTip="Pilih minimal satu terminal">
+        <lintas-select
+          formControlName="terminals"
+          mode="multiple"
+          [options]="terminalOptions"
+          placeHolder="Pilih terminal"
+          [allowClear]="true"
+        />
+      </nz-form-control>
+    </nz-form-item>
+
+    <div class="lintas-form-card__actions">
+      <button nz-button nzType="primary" type="submit" [nzLoading]="saveMutation.isPending()">
+        Simpan Regional
+      </button>
+      <button nz-button type="button" class="ml-sm" (click)="cancel()">Batal</button>
+    </div>
+  </form>
+</nz-card>

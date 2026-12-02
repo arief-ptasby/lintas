@@ -1,0 +1,68 @@
+<nz-card class="permission-panel">
+  <div class="permission-panel__header">
+    <div>
+      <h3 class="permission-panel__title">
+        @if (roleSelected && roleName) {
+          Privileges - {{ roleName }}
+        } @else {
+          Privileges
+        }
+      </h3>
+      <p class="permission-panel__subtitle">Web Privileges</p>
+    </div>
+    <label
+      nz-checkbox
+      [ngModel]="selectAllChecked"
+      (ngModelChange)="onToggleSelectAll($event)"
+      [nzDisabled]="!roleSelected || readonly"
+    >
+      Select All
+    </label>
+  </div>
+
+  @if (!roleSelected) {
+    <div class="permission-panel__empty">
+      <nz-empty nzNotFoundContent="Click the gear icon on a role to manage permissions" />
+    </div>
+  } @else {
+    <p class="permission-panel__hint">
+      Use search or checkboxes below, then click Save to apply changes.
+    </p>
+    <nz-input-group nzPrefixIcon="search" class="permission-panel__search">
+      <input
+        nz-input
+        [ngModel]="searchValue"
+        (ngModelChange)="onSearchInput($event)"
+        placeholder="Search web menu..."
+      />
+    </nz-input-group>
+
+    <nz-spin [nzSpinning]="loading || saving">
+      <div class="permission-panel__tree-wrap">
+        <nz-tree
+          [nzData]="treeNodes"
+          [nzCheckable]="!readonly"
+          [nzExpandAll]="true"
+          [nzCheckedKeys]="draftCheckedKeys"
+          (nzCheckedKeysChange)="onCheckedKeysChange($event)"
+          nzBlockNode
+        />
+      </div>
+    </nz-spin>
+  }
+
+  <div class="permission-panel__footer">
+    <button
+      nz-button
+      (click)="onReset()"
+      [disabled]="!roleSelected || !isDirty || readonly || saving"
+    >
+      <span nz-icon nzType="undo"></span>
+      <span>Reset</span>
+    </button>
+    <button nz-button nzType="primary" (click)="onSave()" [disabled]="!canSave">
+      <span nz-icon nzType="save"></span>
+      <span>Save Changes</span>
+    </button>
+  </div>
+</nz-card>

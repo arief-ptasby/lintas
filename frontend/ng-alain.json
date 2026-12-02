@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/ng-alain/schema.json",
+  "theme": {
+    "additionalThemeVars": ["src/styles/theme-dark.override.less"],
+    "list": [
+      {
+        "theme": "dark"
+      },
+      {
+        "theme": "compact"
+      }
+    ]
+  },
+  "projects": {
+    "lms-fe": {}
+  }
+}

@@ -1,0 +1,678 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VehicleStatus {
+  ACTIVE
+  INACTIVE
+
+  @@map("vehicle_status")
+}
+
+enum OwnershipType {
+  Own
+  Vendor
+
+  @@map("ownership_type")
+}
+
+enum TirePositionType {
+  Primary
+  Spare
+  Reserve
+
+  @@map("tire_position_type")
+}
+
+enum TireCondition {
+  Baru
+  Vulkanisir
+  Afkir
+
+  @@map("tire_condition")
+}
+
+enum TireInventoryStatus {
+  Gudang
+  Terpasang
+  Proses_Vulka @map("Proses Vulka")
+  Vulkanisir
+  Afkir
+
+  @@map("tire_inventory_status")
+}
+
+enum TireTransactionType {
+  PASANG
+  LEPAS
+  GANTI
+  ROTASI
+  VULKANISIR
+
+  @@map("tire_transaction_type")
+}
+
+enum VulkanisirStatus {
+  Proses
+  Selesai
+  Dibatalkan
+
+  @@map("vulkanisir_status")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique
+  username      String    @unique
+  password_hash String
+  name          String
+  phone         String?
+  position      String?
+  regional_id   Int?
+  terminal_id   Int?
+  role_id       Int
+  is_active     Boolean   @default(true)
+  is_superadmin Boolean   @default(false)
+  last_login_at DateTime?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  role            Role             @relation(fields: [role_id], references: [id])
+  regional        Regional?        @relation(fields: [regional_id], references: [id])
+  terminal        Terminal?        @relation(fields: [terminal_id], references: [id])
+  refreshTokens   RefreshToken[]
+  userPermissions UserPermission[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         Int      @id @default(autoincrement())
+  token      String   @unique
+  user_id    Int
+  expires_at DateTime
+  created_at DateTime @default(now())
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model Role {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  display_name String?
+  description  String?
+  is_system    Boolean  @default(false)
+  is_super     Boolean  @default(false)
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  rolePermissions RolePermission[]
+  users           User[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  display_name String?
+  parent_id    Int?
+  order        Int      @default(0)
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  parent          Permission?      @relation("PermissionHierarchy", fields: [parent_id], references: [id])
+  children        Permission[]     @relation("PermissionHierarchy")
+  rolePermissions RolePermission[]
+  userPermissions UserPermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id            Int      @id @default(autoincrement())
+  role_id       Int
+  permission_id Int
+  assigned_at   DateTime @default(now())
+
+  role       Role       @relation(fields: [role_id], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permission_id], references: [id], onDelete: Cascade)
+
+  @@unique([role_id, permission_id])
+  @@map("role_permissions")
+}
+
+model UserPermission {
+  id            Int      @id @default(autoincrement())
+  user_id       Int
+  permission_id Int
+  assigned_at   DateTime @default(now())
+
+  user       User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permission_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, permission_id])
+  @@map("user_permissions")
+}
+
+model Regional {
+  id         Int      @id @default(autoincrement())
+  code       String   @unique
+  name       String
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  terminals           Terminal[]
+  users               User[]
+  vehicles            Vehicle[]
+  warehouses          Warehouse[]
+  alihSupplyFrom      LogAlihSupply[] @relation("AlihSupplyFromRegional")
+  alihSupplyTo        LogAlihSupply[] @relation("AlihSupplyToRegional")
+
+  @@map("regionals")
+}
+
+model Terminal {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  name        String
+  regional_id Int
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  regional       Regional        @relation(fields: [regional_id], references: [id], onDelete: Cascade)
+  users          User[]
+  vehicles       Vehicle[]
+  warehouses     Warehouse[]
+  alihSupplyFrom LogAlihSupply[] @relation("AlihSupplyFromTerminal")
+  alihSupplyTo   LogAlihSupply[] @relation("AlihSupplyToTerminal")
+
+  @@map("terminals")
+}
+
+model Company {
+  id             Int           @id @default(autoincrement())
+  code           String        @unique
+  name           String
+  ownership_type OwnershipType
+  is_active      Boolean       @default(true)
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
+
+  vehicles Vehicle[]
+
+  @@map("companies")
+}
+
+model Axle {
+  id             Int      @id @default(autoincrement())
+  code           String   @unique
+  description    String?
+  vehicle_type   String?
+  capacity_kl    String?
+  axle_count     Int
+  spare_count    Int      @default(1)
+  axle_types     Json
+  axle_format    String
+  tire_count     Int
+  tire_positions Json
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  vehicles Vehicle[]
+
+  @@map("axles")
+}
+
+model Vehicle {
+  id                   Int           @id @default(autoincrement())
+  fleet_code           String        @unique
+  plate_number         String
+  current_plate_number String?
+  regional_id          Int
+  terminal_id          Int
+  company_id           Int
+  ownership            String
+  mt_status            String
+  odometer             Int           @default(0)
+  axle_id              Int
+  capacity             String
+  status               VehicleStatus @default(ACTIVE)
+  supply_transfer_date DateTime?
+  company_unverified   Boolean       @default(false)
+  axle_unverified      Boolean       @default(false)
+  is_active            Boolean       @default(true)
+  created_at           DateTime      @default(now())
+  updated_at           DateTime      @updatedAt
+
+  regional        Regional         @relation(fields: [regional_id], references: [id])
+  terminal        Terminal         @relation(fields: [terminal_id], references: [id])
+  company         Company          @relation(fields: [company_id], references: [id])
+  axle            Axle             @relation(fields: [axle_id], references: [id])
+  vehicleDocument     VehicleDocument?
+  inventoryBans          InventoryBan[]
+  tireTransactionLogs    TireTransactionLog[] @relation("TxnDestVehicle")
+  tireTxnSourceLogs      TireTransactionLog[] @relation("TxnSourceVehicle")
+  tireVisualChecks       TireVisualCheck[]
+  rotasiAsSource         LogRotasiBan[]       @relation("RotasiSourceVehicle")
+  rotasiAsTarget         LogRotasiBan[]       @relation("RotasiTargetVehicle")
+  alihSupplies           LogAlihSupply[]
+
+  @@map("vehicles")
+}
+
+model VehicleDocument {
+  id                          Int       @id @default(autoincrement())
+  vehicle_id                  Int       @unique
+  brand                       String?
+  year                        String?
+  vehicle_type                String?
+  tank_manufacture_year       String?
+  chassis_number              String?
+  engine_number               String?
+  fuel_type                   String?
+  hazmat_permit_number        String?
+  pressure_vessel_certificate String?
+  psv_certificate             String?
+  stnk_expires_at             DateTime?
+  tank_keur_expires_at        DateTime?
+  head_keur_expires_at        DateTime?
+  tank_disnaker_expires_at    DateTime?
+  tank_expires_at             DateTime?
+  tank_coi_expires_at         DateTime?
+  hazmat_expires_at           DateTime?
+  migas_expires_at            DateTime?
+  psv_expires_at              DateTime?
+  psv_coi_expires_at          DateTime?
+  head_truck_expires_at       DateTime?
+  is_active                   Boolean   @default(true)
+  created_at                  DateTime  @default(now())
+  updated_at                  DateTime  @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicle_id], references: [id], onDelete: Cascade)
+
+  @@map("vehicle_documents")
+}
+
+model Warehouse {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  name        String
+  regional_id Int
+  terminal_id Int
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  regional      Regional       @relation(fields: [regional_id], references: [id])
+  terminal      Terminal       @relation(fields: [terminal_id], references: [id])
+  inventoryBans InventoryBan[]
+
+  @@map("warehouses")
+}
+
+model DiChecklistItem {
+  id          Int      @id @default(autoincrement())
+  item_code   String   @unique
+  category    String
+  name        String
+  description String?
+  group_type  String?
+  is_critical Boolean  @default(false)
+  sort_order  Int      @default(0)
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("di_checklist_items")
+}
+
+model TireSize {
+  id         Int      @id @default(autoincrement())
+  size_code  String   @unique
+  dimension  String   @unique
+  notes      String?
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  inventoryBans InventoryBan[]
+
+  @@map("tire_sizes")
+}
+
+model TireChecklistItem {
+  id            Int      @id @default(autoincrement())
+  item_code     String   @unique
+  axle_position Int
+  tire_position String
+  component     String
+  description   String?
+  is_critical   Boolean  @default(false)
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  @@map("tire_checklist_items")
+}
+
+model InventoryBan {
+  id                 Int                 @id @default(autoincrement())
+  serial_number      String              @unique
+  emboss_number      String              @unique
+  brand              String
+  tire_size_id       Int
+  condition          TireCondition
+  status             TireInventoryStatus
+  warehouse_id       Int
+  vehicle_id         Int?
+  tire_position      String?
+  odometer_km        Int                 @default(0)
+  manual_odometer_km Int                 @default(0)
+  retread_count      Int                 @default(0)
+  mount_odometer_km  Int?
+  mounted_at         DateTime?
+  actual_rtd_mm      Decimal?            @db.Decimal(5, 2)
+  actual_psi         Int?
+  last_inspection_at DateTime?
+  visual_condition   Json?
+  created_at         DateTime            @default(now())
+  updated_at         DateTime            @updatedAt
+
+  tire_size        TireSize             @relation(fields: [tire_size_id], references: [id])
+  warehouse        Warehouse            @relation(fields: [warehouse_id], references: [id])
+  vehicle          Vehicle?             @relation(fields: [vehicle_id], references: [id])
+  transaction_logs TireTransactionLog[]
+  vulkanisir_logs  LogVulkanisir[]
+  tvc_follow_ups   TvcFollowUp[]
+
+  @@index([status, warehouse_id])
+  @@index([vehicle_id, status])
+  @@map("inventory_bans")
+}
+
+model TireTransactionLog {
+  id                   Int                 @id @default(autoincrement())
+  inventory_ban_id     Int
+  transaction_type     TireTransactionType
+  vehicle_id           Int?
+  tire_position        String?
+  source_vehicle_id    Int?
+  source_tire_position String?
+  rotasi_id            Int?
+  vulkanisir_id        Int?
+  tvc_id               Int?
+  tvc_follow_up_id     Int?
+  odometer             Int?
+  session_distance_km  Int?
+  transaction_at       DateTime            @default(now())
+  user_name            String?
+  user_email           String?
+  regional_id          Int?
+  terminal_id          Int?
+  notes                String?
+  photos_before        Json?
+  photos_after         Json?
+  created_at           DateTime            @default(now())
+
+  inventory_ban  InventoryBan   @relation(fields: [inventory_ban_id], references: [id], onDelete: Cascade)
+  vehicle        Vehicle?       @relation("TxnDestVehicle", fields: [vehicle_id], references: [id])
+  source_vehicle Vehicle?       @relation("TxnSourceVehicle", fields: [source_vehicle_id], references: [id])
+  rotasi         LogRotasiBan?  @relation(fields: [rotasi_id], references: [id])
+  vulkanisir     LogVulkanisir? @relation(fields: [vulkanisir_id], references: [id])
+  tire_visual_check TireVisualCheck? @relation(fields: [tvc_id], references: [id])
+  tvc_follow_up  TvcFollowUp?   @relation("TxnToFollowUp", fields: [tvc_follow_up_id], references: [id])
+
+  @@index([inventory_ban_id, transaction_at])
+  @@index([vehicle_id, transaction_at])
+  @@index([rotasi_id])
+  @@index([vulkanisir_id])
+  @@index([tvc_id])
+  @@index([tvc_follow_up_id])
+  @@map("tire_transaction_logs")
+}
+
+model TireVisualCheck {
+  id                        Int       @id @default(autoincrement())
+  log_id                    String    @unique
+  vehicle_id                Int
+  fleet_code                String
+  plate_number              String
+  company_name              String?
+  regional_id               Int?
+  terminal_id               Int?
+  axle_code                 String?
+  odometer                  Int
+  inspector_name            String
+  inspector_email           String
+  inspected_at              DateTime
+  detail_per_position       Json
+  general_notes             String?
+  photos_umum               Json      @default("[]")
+  status_akhir              String
+  status_approval           String
+  approver_name             String?
+  approver_email            String?
+  approved_at               DateTime?
+  approval_notes            String?
+  cancelled_by              String?
+  cancelled_email           String?
+  cancelled_at              DateTime?
+  cancel_reason             String?
+  total_tires_checked       Int       @default(0)
+  total_critical_kurang     Int       @default(0)
+  total_non_critical_kurang Int       @default(0)
+  follow_up_status          String?
+  follow_up_open_count      Int       @default(0)
+  created_at                DateTime  @default(now())
+  updated_at                DateTime  @updatedAt
+
+  vehicle              Vehicle              @relation(fields: [vehicle_id], references: [id])
+  follow_ups           TvcFollowUp[]
+  transaction_logs     TireTransactionLog[]
+
+  @@index([status_approval, inspected_at])
+  @@index([regional_id, terminal_id])
+  @@index([vehicle_id, inspected_at])
+  @@index([fleet_code])
+  @@index([follow_up_status])
+  @@map("tire_visual_checks")
+}
+
+model TvcFollowUp {
+  id                      Int       @id @default(autoincrement())
+  tire_visual_check_id    Int
+  tire_position           String
+  inventory_ban_id        Int
+  serial_number           String
+  severity                String
+  triggering_components   Json
+  recommended_action      String
+  allowed_actions         Json
+  status                  String    @default("OPEN")
+  action_type             String?
+  action_notes            String?
+  monitor_until           DateTime?
+  executed_by_name        String?
+  executed_by_email       String?
+  executed_at             DateTime?
+  tire_transaction_log_id Int?
+  vulkanisir_id           Int?
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
+
+  tire_visual_check    TireVisualCheck      @relation(fields: [tire_visual_check_id], references: [id], onDelete: Cascade)
+  inventory_ban        InventoryBan         @relation(fields: [inventory_ban_id], references: [id])
+  vulkanisir           LogVulkanisir?       @relation(fields: [vulkanisir_id], references: [id])
+  transaction_logs     TireTransactionLog[] @relation("TxnToFollowUp")
+
+  @@unique([tire_visual_check_id, tire_position])
+  @@index([status, tire_visual_check_id])
+  @@index([inventory_ban_id])
+  @@map("tvc_follow_ups")
+}
+
+model LogRotasiBan {
+  id                    Int       @id @default(autoincrement())
+  log_id                String    @unique
+  source_vehicle_id     Int
+  target_vehicle_id     Int
+  source_fleet_code     String
+  target_fleet_code     String
+  source_position       String
+  target_position       String
+  source_serial_number  String
+  target_serial_number  String?
+  notes                 String?
+  status_approval       String
+  submitter_name        String
+  submitter_email       String
+  submitted_at          DateTime
+  regional_id           Int?
+  terminal_id           Int?
+  approver_name         String?
+  approver_email        String?
+  approved_at           DateTime?
+  approval_notes        String?
+  cancelled_by          String?
+  cancelled_email       String?
+  cancelled_at          DateTime?
+  cancel_reason         String?
+  photos_before         Json      @default("[]")
+  photos_after          Json      @default("[]")
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+
+  source_vehicle   Vehicle              @relation("RotasiSourceVehicle", fields: [source_vehicle_id], references: [id])
+  target_vehicle   Vehicle              @relation("RotasiTargetVehicle", fields: [target_vehicle_id], references: [id])
+  transaction_logs TireTransactionLog[]
+
+  @@index([status_approval, submitted_at])
+  @@index([regional_id, terminal_id])
+  @@index([source_vehicle_id, submitted_at])
+  @@index([target_vehicle_id, submitted_at])
+  @@map("log_rotasi_bans")
+}
+
+model LogVulkanisir {
+  id                   Int              @id @default(autoincrement())
+  log_id               String           @unique
+  inventory_ban_id     Int
+  serial_number        String
+  emboss_before        String
+  emboss_after         String?
+  odometer_before      Int              @default(0)
+  odometer_after       Int?
+  retread_count_before Int              @default(0)
+  brand                String
+  tire_size_label      String
+  vendor_name          String
+  sent_at              DateTime
+  returned_at          DateTime?
+  status               VulkanisirStatus @default(Proses)
+  inspector_name       String
+  inspector_email      String
+  regional_id          Int?
+  terminal_id          Int?
+  notes                String?
+  finished_by          String?
+  cancelled_by         String?
+  cancelled_email      String?
+  cancelled_at         DateTime?
+  cancel_reason        String?
+  created_at           DateTime         @default(now())
+  updated_at           DateTime         @updatedAt
+
+  inventory_ban    InventoryBan         @relation(fields: [inventory_ban_id], references: [id])
+  transaction_logs TireTransactionLog[]
+  tvc_follow_ups   TvcFollowUp[]
+
+  @@index([status, sent_at])
+  @@index([regional_id, terminal_id])
+  @@index([inventory_ban_id, sent_at])
+  @@index([serial_number])
+  @@map("log_vulkanisirs")
+}
+
+model BeritaAcara {
+  id               Int       @id @default(autoincrement())
+  document_number  String    @unique
+  type             String
+  reference_id     String
+  reference_table  String
+  issued_at        DateTime  @default(now())
+  regional_id      Int?
+  terminal_id      Int?
+  data_snapshot    Json
+  photos           Json      @default("[]")
+  created_by_name  String?
+  created_by_email String?
+  is_active        Boolean   @default(true)
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+
+  @@unique([type, reference_id])
+  @@index([type, issued_at])
+  @@index([regional_id, terminal_id])
+  @@map("berita_acaras")
+}
+
+model LogAlihSupply {
+  id                Int       @id @default(autoincrement())
+  log_id            String    @unique
+  vehicle_id        Int
+  fleet_code        String
+  plate_number      String
+  from_regional_id  Int
+  from_terminal_id  Int
+  to_regional_id    Int
+  to_terminal_id    Int
+  from_regional_code String
+  from_terminal_code String
+  to_regional_code   String
+  to_terminal_code   String
+  start_date        DateTime  @db.Date
+  end_date          DateTime? @db.Date
+  notes             String?
+  status            String
+  submitter_name    String
+  submitter_email   String
+  submitted_at      DateTime
+  approver_name     String?
+  approver_email    String?
+  approved_at       DateTime?
+  approval_notes    String?
+  cancelled_by      String?
+  cancelled_email   String?
+  cancelled_at      DateTime?
+  cancel_reason     String?
+  finished_by       String?
+  finished_email    String?
+  finished_at       DateTime?
+  finish_notes      String?
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+
+  vehicle        Vehicle  @relation(fields: [vehicle_id], references: [id])
+  from_regional  Regional @relation("AlihSupplyFromRegional", fields: [from_regional_id], references: [id])
+  from_terminal  Terminal @relation("AlihSupplyFromTerminal", fields: [from_terminal_id], references: [id])
+  to_regional    Regional @relation("AlihSupplyToRegional", fields: [to_regional_id], references: [id])
+  to_terminal    Terminal @relation("AlihSupplyToTerminal", fields: [to_terminal_id], references: [id])
+
+  @@index([status, submitted_at])
+  @@index([from_regional_id, from_terminal_id])
+  @@index([vehicle_id, submitted_at])
+  @@index([fleet_code])
+  @@map("log_alih_supplies")
+}

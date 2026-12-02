@@ -1,0 +1,124 @@
+<page-header [title]="isEdit() ? 'Edit Ban' : 'Tambah Ban'" />
+
+@if (isMounted) {
+  <nz-alert
+    nzType="warning"
+    nzShowIcon
+    nzMessage="Ban sedang terpasang"
+    [nzDescription]="
+      'Ban terpasang di ' +
+      (banQuery.data()?.vehicle?.fleet_code ?? '-') +
+      ' posisi ' +
+      (banQuery.data()?.tire_position ?? '-')
+    "
+    class="mb-md"
+  />
+}
+
+<nz-card class="lintas-form-card">
+  <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Nomor Seri</nz-form-label>
+          <nz-form-control nzErrorTip="Nomor seri wajib diisi">
+            <input nz-input formControlName="serial_number" placeholder="BAN-00001" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Nomor Embos</nz-form-label>
+          <nz-form-control nzErrorTip="Nomor embos wajib diisi">
+            <input nz-input formControlName="emboss_number" placeholder="EMB-00001" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Merek Ban</nz-form-label>
+          <nz-form-control nzErrorTip="Merek wajib diisi">
+            <input nz-input formControlName="brand" placeholder="Bridgestone" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Ukuran Ban</nz-form-label>
+          <nz-form-control nzErrorTip="Ukuran ban wajib dipilih">
+            <lintas-select
+              formControlName="tire_size_id"
+              [options]="tireSizeOptions"
+              placeHolder="Pilih ukuran"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Kondisi</nz-form-label>
+          <nz-form-control>
+            <lintas-select
+              formControlName="condition"
+              [options]="conditionOptions"
+              placeHolder="Pilih kondisi"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Status</nz-form-label>
+          <nz-form-control>
+            <lintas-select
+              formControlName="status"
+              [options]="statusOptions"
+              placeHolder="Pilih status"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Regional</nz-form-label>
+          <nz-form-control nzErrorTip="Regional wajib dipilih">
+            <lintas-select
+              formControlName="regional_id"
+              [options]="regionalOptions"
+              placeHolder="Pilih regional"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Terminal</nz-form-label>
+          <nz-form-control nzErrorTip="Terminal wajib dipilih">
+            <lintas-select
+              formControlName="terminal_id"
+              [options]="terminalOptions"
+              placeHolder="Pilih terminal"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Gudang</nz-form-label>
+          <nz-form-control nzErrorTip="Gudang wajib dipilih">
+            <lintas-select
+              formControlName="warehouse_id"
+              [options]="warehouseOptions"
+              placeHolder="Pilih gudang"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+
+    <div class="lintas-form-card__actions">
+      <button nz-button nzType="default" type="button" (click)="cancel()">Batal</button>
+      <button nz-button nzType="primary" [nzLoading]="saveMutation.isPending()">Simpan</button>
+    </div>
+  </form>
+</nz-card>

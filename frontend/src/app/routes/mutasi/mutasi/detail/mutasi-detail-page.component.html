@@ -1,0 +1,257 @@
+<page-header [title]="workspace?.vehicle?.fleet_code ?? 'Kelola Ban'">
+  <nav class="mutasi-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/mutasi">Lepas Pasang Ban</a>
+    <span aria-hidden="true"> / </span>
+    <span>Kelola Ban</span>
+  </nav>
+</page-header>
+
+<nz-spin [nzSpinning]="workspaceQuery.isPending()">
+  @if (workspace; as data) {
+    <nz-card class="mutasi-detail__summary mb-md" nzSize="small">
+      <p class="mutasi-detail__subtitle">
+        {{ data.vehicle.fleet_code }} · {{ data.vehicle.plate_number }}
+        @if (data.vehicle.company_name) {
+          · {{ data.vehicle.company_name }}
+        }
+      </p>
+      <div nz-row [nzGutter]="[16, 16]">
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="mutasi-detail__stat">
+            <div class="mutasi-detail__stat-label">Regional</div>
+            <div class="mutasi-detail__stat-value">{{ data.vehicle.regional.name }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="mutasi-detail__stat">
+            <div class="mutasi-detail__stat-label">Terminal</div>
+            <div class="mutasi-detail__stat-value">{{ data.vehicle.terminal.name }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="mutasi-detail__stat">
+            <div class="mutasi-detail__stat-label">Axle</div>
+            <div class="mutasi-detail__stat-value">{{ data.axle.code }}</div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="6">
+          <div class="mutasi-detail__stat">
+            <div class="mutasi-detail__stat-label">Odometer</div>
+            <div class="mutasi-detail__stat-value">{{ data.vehicle.odometer }} KM</div>
+          </div>
+        </div>
+      </div>
+    </nz-card>
+
+    <div nz-row [nzGutter]="16" class="mb-md">
+      <div nz-col [nzXs]="24" [nzLg]="14">
+        <nz-card nzTitle="Layout Chassis">
+          <p class="mutasi-detail__hint">
+            Klik posisi kosong untuk pasang, atau posisi terisi untuk lepas.
+          </p>
+          <lintas-axle-chassis-visual
+            [axleTypes]="axleTypes()"
+            [tirePositions]="tirePositions()"
+            [code]="data.axle.code"
+            [positionStatus]="positionStatus()"
+            [selectedPosition]="selectedPosition()"
+            [interactive]="true"
+            (positionSelect)="onPositionSelect($event)"
+          />
+        </nz-card>
+      </div>
+
+      <div nz-col [nzXs]="24" [nzLg]="10">
+        <nz-card nzTitle="Ban Terpasang" nzSize="small" class="mb-md">
+          @if (mountedEntries().length === 0) {
+            <p class="mutasi-detail__empty">Belum ada ban terpasang.</p>
+          } @else {
+            <nz-list nzSize="small">
+              @for (entry of mountedEntries(); track entry.position) {
+                <nz-list-item>
+                  <nz-list-item-meta
+                    [nzTitle]="entry.position + ' · ' + entry.tire.serial_number"
+                    [nzDescription]="
+                      entry.tire.brand +
+                      ' · ' +
+                      (entry.tire.tire_size.dimension || entry.tire.tire_size.size_code) +
+                      ' · KM pasang ' +
+                      (entry.tire.mount_odometer_km ?? '—')
+                    "
+                  />
+                  @if (canUnmount()) {
+                    <ul nz-list-item-actions>
+                      <nz-list-item-action>
+                        <a (click)="openLepas(entry.tire)">Lepas</a>
+                      </nz-list-item-action>
+                    </ul>
+                  }
+                </nz-list-item>
+              }
+            </nz-list>
+          }
+        </nz-card>
+
+        <nz-card nzTitle="Transaksi Terbaru" nzSize="small">
+          @if (data.recent_logs.length === 0) {
+            <p class="mutasi-detail__empty">Belum ada transaksi.</p>
+          } @else {
+            <nz-list nzSize="small">
+              @for (log of data.recent_logs; track log.id) {
+                <nz-list-item>
+                  <nz-list-item-meta
+                    [nzTitle]="
+                      log.transaction_type +
+                      ' · ' +
+                      (log.serial_number ?? '—') +
+                      (log.tire_position ? ' @ ' + log.tire_position : '')
+                    "
+                    [nzDescription]="
+                      (log.transaction_at | date: 'dd MMM yyyy HH:mm') +
+                      ' · ' +
+                      (log.user_name ?? '—') +
+                      (log.session_distance_km != null
+                        ? ' · +' + log.session_distance_km + ' KM'
+                        : '')
+                    "
+                  />
+                  <ul nz-list-item-actions>
+                    <nz-list-item-action>
+                      <a (click)="openPrint(log.id)">Cetak</a>
+                    </nz-list-item-action>
+                    @if (log.berita_acara_id) {
+                      <nz-list-item-action>
+                        <a (click)="openBa(log.berita_acara_id)">BA</a>
+                      </nz-list-item-action>
+                    }
+                  </ul>
+                </nz-list-item>
+              }
+            </nz-list>
+          }
+        </nz-card>
+      </div>
+    </div>
+  } @else if (!workspaceQuery.isPending()) {
+    <nz-empty nzNotFoundContent="Armada tidak ditemukan" />
+  }
+</nz-spin>
+
+<nz-modal
+  [nzVisible]="pasangOpen()"
+  nzTitle="Pasang Ban"
+  [nzOkLoading]="pasangMutation.isPending()"
+  (nzOnCancel)="pasangOpen.set(false)"
+  (nzOnOk)="submitPasang()"
+>
+  <ng-container *nzModalContent>
+    <p class="mutasi-detail__hint">
+      Posisi: <strong>{{ selectedPosition() }}</strong>
+    </p>
+    <div class="mutasi-detail__field">
+      <label>Ban Gudang</label>
+      <lintas-select
+        [options]="warehouseOptions()"
+        [ngModel]="pasangBanId()"
+        (ngModelChange)="pasangBanId.set($event)"
+        placeholder="Pilih ban"
+      />
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Odometer Pasang</label>
+      <input
+        nz-input
+        type="number"
+        [ngModel]="pasangOdometer()"
+        (ngModelChange)="pasangOdometer.set(+$event)"
+      />
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Keterangan</label>
+      <textarea
+        nz-input
+        rows="2"
+        [ngModel]="pasangNotes()"
+        (ngModelChange)="pasangNotes.set($event)"
+      ></textarea>
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Foto Sebelum (opsional)</label>
+      <nz-upload [nzBeforeUpload]="beforeUploadBefore" [nzShowUploadList]="false" nzMultiple>
+        <button nz-button type="button">Pilih foto</button>
+      </nz-upload>
+      <div class="mutasi-detail__stat-sub">{{ pasangPhotosBefore().length }} file</div>
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Foto Sesudah (opsional)</label>
+      <nz-upload [nzBeforeUpload]="beforeUploadAfter" [nzShowUploadList]="false" nzMultiple>
+        <button nz-button type="button">Pilih foto</button>
+      </nz-upload>
+      <div class="mutasi-detail__stat-sub">{{ pasangPhotosAfter().length }} file</div>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="lepasOpen()"
+  nzTitle="Lepas Ban"
+  [nzOkLoading]="lepasMutation.isPending()"
+  (nzOnCancel)="lepasOpen.set(false)"
+  (nzOnOk)="submitLepas()"
+>
+  <ng-container *nzModalContent>
+    @if (lepasBan(); as ban) {
+      <p class="mutasi-detail__hint">
+        {{ ban.tire_position }} · <strong>{{ ban.serial_number }}</strong> · {{ ban.brand }}
+      </p>
+    }
+    <div class="mutasi-detail__field">
+      <label>Odometer Lepas</label>
+      <input
+        nz-input
+        type="number"
+        [ngModel]="lepasOdometer()"
+        (ngModelChange)="lepasOdometer.set(+$event)"
+      />
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Status Akhir</label>
+      <lintas-select
+        [options]="statusOptions"
+        [ngModel]="lepasStatus()"
+        (ngModelChange)="lepasStatus.set($event)"
+      />
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Kondisi Akhir</label>
+      <lintas-select
+        [options]="conditionOptions"
+        [ngModel]="lepasCondition()"
+        (ngModelChange)="lepasCondition.set($event)"
+      />
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Keterangan</label>
+      <textarea
+        nz-input
+        rows="2"
+        [ngModel]="lepasNotes()"
+        (ngModelChange)="lepasNotes.set($event)"
+      ></textarea>
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Foto Sebelum (opsional)</label>
+      <nz-upload [nzBeforeUpload]="beforeUploadBefore" [nzShowUploadList]="false" nzMultiple>
+        <button nz-button type="button">Pilih foto</button>
+      </nz-upload>
+      <div class="mutasi-detail__stat-sub">{{ lepasPhotosBefore().length }} file</div>
+    </div>
+    <div class="mutasi-detail__field">
+      <label>Foto Sesudah (opsional)</label>
+      <nz-upload [nzBeforeUpload]="beforeUploadAfter" [nzShowUploadList]="false" nzMultiple>
+        <button nz-button type="button">Pilih foto</button>
+      </nz-upload>
+      <div class="mutasi-detail__stat-sub">{{ lepasPhotosAfter().length }} file</div>
+    </div>
+  </ng-container>
+</nz-modal>

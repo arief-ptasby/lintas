@@ -1,0 +1,82 @@
+---
+description: Folder structure for routed menu features (list/detail/form)
+globs: src/app/routes/**/*
+alwaysApply: false
+---
+
+# Route folder structure
+
+Angular 21 standalone components under `src/app/routes/`. When a menu has **more than one routed page** (navigation to another URL, not modal-only CRUD), use this layout.
+
+## Standard CRUD menu (list + detail + form)
+
+```text
+{domain}/
+  routes.ts                    # domain-level routes (not inside menu subfolder)
+  {menu}/
+    {menu}-list.component.*    # or {menu}s.component.* — list stays at menu root
+    detail/
+      {entity}-detail-page.component.*
+    form/
+      {entity}-form-page.component.*
+```
+
+Examples:
+
+- `user-management/routes.ts` + `users/users.component.*` + `users/detail/` + `users/form/`
+- `companies/routes.ts` + `companies-list.component.*` + `detail/` + `form/`
+
+### Subfolders
+
+| Folder | Use for | Route patterns |
+|--------|---------|----------------|
+| `detail/` | Read-only detail view | `:id` |
+| `form/` | Create and edit | `new`, `:id/edit` (one component may serve both) |
+
+### Rules
+
+- **List page** always at the menu folder root — never inside `detail/` or `form/`.
+- **`routes.ts`** at domain level (`user-management/routes.ts`, `companies/routes.ts`), not inside the menu subfolder.
+- Move files only; do **not** rename component classes, selectors, or URL paths unless explicitly requested.
+- `templateUrl` / `styleUrls` stay relative (`./`) inside moved components.
+
+## Exceptions
+
+### Settings — list-only + modal CRUD
+
+One subfolder per tab entity; no `detail/` or `form/` subfolders:
+
+```text
+settings/
+  routes.ts
+  layout/
+  provinces/provinces-list.component.*
+  departments/departments-list.component.*
+```
+
+Reference: `src/app/routes/settings/departments/`.
+
+### Passport / auth — route-named folders
+
+Not CRUD list/detail/form; use a subfolder per route name:
+
+```text
+passport/
+  routes.ts
+  login/login.component.*
+  register/register.component.*
+```
+
+Reference: `src/app/routes/passport/`.
+
+### Single-page menus
+
+Dashboard, exception, etc. — no subfolders needed.
+
+## Adding a new multi-page menu
+
+1. Create domain folder + `routes.ts`.
+2. Create menu folder with list component at root.
+3. Add `detail/` and `form/` subfolders when those routed pages exist.
+4. Wire routes in domain `routes.ts`; import from `./{menu}/detail/...` and `./{menu}/form/...`.
+5. For UI patterns (tables, forms), also follow `ng-zorro-ui.mdc`.

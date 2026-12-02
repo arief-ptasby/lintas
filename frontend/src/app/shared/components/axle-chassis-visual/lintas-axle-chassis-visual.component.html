@@ -1,0 +1,259 @@
+<div class="lintas-axle-chassis-visual__panel">
+  @if (layout(); as data) {
+    @if (frameArt(); as art) {
+      <svg
+        class="lintas-axle-chassis-visual__svg"
+        [attr.viewBox]="'0 0 ' + data.viewWidth + ' ' + data.viewHeight"
+        role="img"
+        [attr.aria-label]="ariaLabel()"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <pattern
+            id="drumHatch"
+            width="5"
+            height="5"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line x1="0" y1="0" x2="0" y2="5" stroke="#1a1a1a" stroke-width="1" />
+          </pattern>
+          <linearGradient id="tireShade" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f2f2f2" />
+            <stop offset="18%" stop-color="#ffffff" />
+            <stop offset="82%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#f2f2f2" />
+          </linearGradient>
+        </defs>
+
+        <!-- Lapisan dasar: sumbu, rangka, mesin/gardan, tabel cadangan -->
+        @for (layer of art.baseLayers; track trackLayer($index, layer)) {
+          <ng-container *ngTemplateOutlet="artLayer; context: { layer: layer }" />
+        }
+
+        <!-- Ban operasional (digambar sebelum kabin agar ban depan menyelip di baliknya) -->
+        <g id="tires">
+          @for (axle of data.axles; track trackAxle($index, axle)) {
+            @for (tire of axle.tires; track trackTire($index, tire)) {
+              <g
+                class="lintas-axle-chassis-visual__tire-group"
+                [class.lintas-axle-chassis-visual__tire-group--active]="isHighlighted(tire.name)"
+                [class.lintas-axle-chassis-visual__tire-group--interactive]="interactive"
+                [ngClass]="tireStatusClass(tire.name)"
+                nz-tooltip
+                [nzTooltipTitle]="tireTooltipLabel(tire)"
+                (mouseenter)="onTireEnter(tire.name)"
+                (mouseleave)="onTireLeave()"
+                (click)="onTireClick(tire.name, $event)"
+              >
+                <rect
+                  [attr.x]="tire.x"
+                  [attr.y]="tire.y"
+                  [attr.width]="tire.width"
+                  [attr.height]="tire.height"
+                  rx="9"
+                  fill="url(#tireShade)"
+                  stroke="#1a1a1a"
+                  stroke-width="2.4"
+                />
+                @for (inner of buildTireInnerLines(tire); track $index) {
+                  <line
+                    [attr.x1]="inner.x1"
+                    [attr.y1]="inner.y1"
+                    [attr.x2]="inner.x2"
+                    [attr.y2]="inner.y2"
+                    stroke="#1a1a1a"
+                    stroke-width="0.7"
+                    opacity="0.45"
+                  />
+                }
+                @if (isHighlighted(tire.name)) {
+                  <rect
+                    [attr.x]="tire.x - 4"
+                    [attr.y]="tire.y - 4"
+                    [attr.width]="tire.width + 8"
+                    [attr.height]="tire.height + 8"
+                    rx="12"
+                    fill="none"
+                    stroke="#2563eb"
+                    stroke-width="2"
+                    class="lintas-axle-chassis-visual__highlight-ring"
+                  />
+                }
+                <text
+                  [attr.x]="tire.labelX"
+                  [attr.y]="tire.labelY"
+                  text-anchor="middle"
+                  dominant-baseline="middle"
+                  class="lintas-axle-chassis-visual__tire-label"
+                  [class.lintas-axle-chassis-visual__tire-label--active]="isHighlighted(tire.name)"
+                >
+                  {{ tire.name }}
+                </text>
+              </g>
+            }
+          }
+        </g>
+
+        <!-- Kabin: overlay di atas ban depan (pointer-events dimatikan agar tooltip ban tetap aktif) -->
+        <g class="lintas-axle-chassis-visual__overlay">
+          @for (layer of art.overlayLayers; track trackLayer($index, layer)) {
+            <ng-container *ngTemplateOutlet="artLayer; context: { layer: layer }" />
+          }
+        </g>
+
+        <!-- Penanda arah depan di panel kabin (menggantikan area logo/NOPOL) -->
+        <text
+          [attr.x]="data.centerX"
+          [attr.y]="data.cab.y + data.cab.height / 2 + 14"
+          text-anchor="middle"
+          class="lintas-axle-chassis-visual__front-label"
+        >
+          DEPAN ↑
+        </text>
+
+        <!-- Ban cadangan: tampak atas (cincin konsentris + dudukan tengah) -->
+        @if (data.spareMount; as mount) {
+          <g id="spares">
+            @for (tire of mount.tires; track trackTire($index, tire)) {
+              <g
+                class="lintas-axle-chassis-visual__tire-group"
+                [class.lintas-axle-chassis-visual__tire-group--active]="isHighlighted(tire.name)"
+                [class.lintas-axle-chassis-visual__tire-group--interactive]="interactive"
+                [ngClass]="tireStatusClass(tire.name)"
+                nz-tooltip
+                [nzTooltipTitle]="tireTooltipLabel(tire)"
+                (mouseenter)="onTireEnter(tire.name)"
+                (mouseleave)="onTireLeave()"
+                (click)="onTireClick(tire.name, $event)"
+              >
+                @for (ring of buildSpareRings(tire); track $index) {
+                  <circle
+                    [attr.cx]="tire.cx"
+                    [attr.cy]="tire.cy"
+                    [attr.r]="ring.r"
+                    [attr.stroke-width]="ring.strokeWidth"
+                    [attr.fill]="$index === 0 ? '#ffffff' : 'none'"
+                    stroke="#1a1a1a"
+                  />
+                }
+                @let hub = buildSpareHub(tire);
+                <rect
+                  [attr.x]="hub.x"
+                  [attr.y]="hub.y"
+                  [attr.width]="hub.width"
+                  [attr.height]="hub.height"
+                  rx="2"
+                  fill="#1a1a1a"
+                />
+                @if (isHighlighted(tire.name)) {
+                  <circle
+                    [attr.cx]="tire.cx"
+                    [attr.cy]="tire.cy"
+                    [attr.r]="tire.width / 2 + 5"
+                    fill="none"
+                    stroke="#2563eb"
+                    stroke-width="2"
+                    class="lintas-axle-chassis-visual__highlight-ring"
+                  />
+                }
+                <text
+                  [attr.x]="tire.labelX"
+                  [attr.y]="tire.labelY"
+                  text-anchor="middle"
+                  class="lintas-axle-chassis-visual__tire-label lintas-axle-chassis-visual__tire-label--spare"
+                  [class.lintas-axle-chassis-visual__tire-label--active]="isHighlighted(tire.name)"
+                >
+                  {{ tire.name }}
+                </text>
+              </g>
+            }
+          </g>
+        }
+
+        <!-- Nomor sumbu di tepi kiri -->
+        <g id="labels">
+          @for (label of art.axleNumbers; track label.number) {
+            <text
+              [attr.x]="label.x"
+              [attr.y]="label.y"
+              text-anchor="middle"
+              class="lintas-axle-chassis-visual__axle-no"
+            >
+              {{ label.number }}
+            </text>
+          }
+        </g>
+
+        <ng-template #artLayer let-layer="layer">
+          <g [attr.id]="layer.id">
+            @for (part of layer.parts; track trackPart($index, part)) {
+              @switch (part.type) {
+                @case ('path') {
+                  <path
+                    [attr.d]="part.d"
+                    [attr.fill]="part.fill ?? 'none'"
+                    [attr.stroke]="part.stroke"
+                    [attr.stroke-width]="part.strokeWidth"
+                    [attr.opacity]="part.opacity"
+                    [attr.stroke-dasharray]="part.strokeDasharray"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                }
+                @case ('rect') {
+                  <rect
+                    [attr.x]="part.x"
+                    [attr.y]="part.y"
+                    [attr.width]="part.width"
+                    [attr.height]="part.height"
+                    [attr.rx]="part.cornerRadius"
+                    [attr.fill]="part.fill"
+                    [attr.stroke]="part.stroke"
+                    [attr.stroke-width]="part.strokeWidth"
+                    [attr.opacity]="part.opacity"
+                  />
+                }
+                @case ('ellipse') {
+                  <ellipse
+                    [attr.cx]="part.cx"
+                    [attr.cy]="part.cy"
+                    [attr.rx]="part.rx"
+                    [attr.ry]="part.ry"
+                    [attr.fill]="part.fill"
+                    [attr.stroke]="part.stroke"
+                    [attr.stroke-width]="part.strokeWidth"
+                    [attr.opacity]="part.opacity"
+                  />
+                }
+                @case ('line') {
+                  <line
+                    [attr.x1]="part.x1"
+                    [attr.y1]="part.y1"
+                    [attr.x2]="part.x2"
+                    [attr.y2]="part.y2"
+                    [attr.stroke]="part.stroke"
+                    [attr.stroke-width]="part.strokeWidth"
+                    [attr.opacity]="part.opacity"
+                    [attr.stroke-dasharray]="part.strokeDasharray"
+                  />
+                }
+                @case ('circle') {
+                  <circle
+                    [attr.cx]="part.cx"
+                    [attr.cy]="part.cy"
+                    [attr.r]="part.r"
+                    [attr.fill]="part.fill"
+                    [attr.stroke]="part.stroke"
+                    [attr.stroke-width]="part.strokeWidth"
+                    [attr.opacity]="part.opacity"
+                  />
+                }
+              }
+            }
+          </g>
+        </ng-template>
+      </svg>
+    }
+  }
+</div>

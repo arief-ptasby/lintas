@@ -1,0 +1,57 @@
+<h3>Register</h3>
+<form nz-form [formGroup]="form" (ngSubmit)="submit()" role="form">
+  @if (error) {
+    <nz-alert [nzType]="'error'" [nzMessage]="error" [nzShowIcon]="true" class="mb-lg" />
+  }
+  <nz-form-item>
+    <nz-form-control nzErrorTip="Please enter username">
+      <nz-input-wrapper>
+        <nz-icon nzInputPrefix nzType="user" />
+        <input nz-input nzSize="large" formControlName="username" placeholder="Username" />
+      </nz-input-wrapper>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-control nzErrorTip="Please enter a valid email">
+      <nz-input-wrapper>
+        <nz-icon nzInputPrefix nzType="mail" />
+        <input
+          nz-input
+          nzSize="large"
+          formControlName="email"
+          placeholder="Email"
+          autocomplete="email"
+        />
+      </nz-input-wrapper>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-control nzErrorTip="Please enter your name">
+      <nz-input-wrapper>
+        <nz-icon nzInputPrefix nzType="idcard" />
+        <input nz-input nzSize="large" formControlName="name" placeholder="Full name" />
+      </nz-input-wrapper>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-control nzErrorTip="Password must be at least 6 characters">
+      <nz-input-wrapper>
+        <nz-icon nzInputPrefix nzType="lock" />
+        <input
+          nz-input
+          nzSize="large"
+          type="password"
+          formControlName="password"
+          placeholder="Password"
+          autocomplete="new-password"
+        />
+      </nz-input-wrapper>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <button nz-button nzType="primary" nzSize="large" type="submit" [nzLoading]="loading" nzBlock>
+      Register
+    </button>
+    <a class="login" routerLink="/passport/login">Already have an account? Login</a>
+  </nz-form-item>
+</form>

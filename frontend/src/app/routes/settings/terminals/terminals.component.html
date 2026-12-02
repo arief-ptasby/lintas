@@ -1,0 +1,10 @@
+<page-header title="Terminal" />
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  searchPlaceholder="Cari kode / nama terminal..."
+  (action)="onTableAction($event)"
+/>

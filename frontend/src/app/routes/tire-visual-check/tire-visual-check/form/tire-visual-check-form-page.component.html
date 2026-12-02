@@ -1,0 +1,318 @@
+<page-header title="Tambah Tire Visual Check">
+  <nav class="tvc-form__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/tire-visual-check">Tire Visual Check</a>
+    <span aria-hidden="true"> / </span>
+    <span>Tambah</span>
+  </nav>
+</page-header>
+
+<nz-card nzTitle="1. Pilih Armada" class="mb-md" nzSize="small">
+  <div nz-row [nzGutter]="[16, 12]" nzAlign="bottom">
+    <div nz-col [nzXs]="24" [nzMd]="16" [nzLg]="14">
+      <label class="tvc-form__label">Armada (punya ban terpasang)</label>
+      <lintas-select
+        [ngModel]="selectedVehicleId()"
+        (ngModelChange)="selectedVehicleId.set($event)"
+        [options]="vehicleOptions()"
+        placeHolder="Cari ID MT / nopol..."
+        [showSearch]="true"
+      />
+    </div>
+    <div nz-col [nzXs]="24" [nzMd]="8" [nzLg]="10" class="tvc-form__scan-col">
+      <button
+        nz-button
+        nzType="primary"
+        [nzLoading]="scanning()"
+        [disabled]="!selectedVehicleId()"
+        (click)="scanLayout()"
+      >
+        Scan Layout
+      </button>
+    </div>
+  </div>
+</nz-card>
+
+@if (loadData(); as data) {
+  <nz-card nzTitle="2. Layout Chassis — klik posisi ban" class="mb-md" nzSize="small">
+    <div class="tvc-form__legend">
+      <span class="tvc-form__legend-item">
+        <i class="tvc-form__swatch tvc-form__swatch--empty"></i> Kosong
+      </span>
+      <span class="tvc-form__legend-item">
+        <i class="tvc-form__swatch tvc-form__swatch--pending"></i> Belum dicek
+      </span>
+      <span class="tvc-form__legend-item">
+        <i class="tvc-form__swatch tvc-form__swatch--ok"></i> OK
+      </span>
+      <span class="tvc-form__legend-item">
+        <i class="tvc-form__swatch tvc-form__swatch--warn"></i> Kurang
+      </span>
+      <span class="tvc-form__legend-item">
+        <i class="tvc-form__swatch tvc-form__swatch--danger"></i> Kurang kritis
+      </span>
+    </div>
+
+    <div class="tvc-form__info-bar">
+      <div class="tvc-form__info-main">
+        <strong>{{ data.vehicle.fleet_code }}</strong>
+        <span>{{ data.vehicle.plate_number }}</span>
+        <span>Axle {{ data.axle.code }}</span>
+        <span>Ban dicek: {{ checkedCount() }}</span>
+      </div>
+      <nz-tag [nzColor]="previewStatusAkhir() === 'GO' ? 'success' : 'error'">
+        Preview {{ previewStatusAkhir() }}
+      </nz-tag>
+    </div>
+
+    @if (axleTypes().length && tirePositions().length) {
+      <div class="tvc-form__chassis">
+        <lintas-axle-chassis-visual
+          [axleTypes]="axleTypes()"
+          [tirePositions]="tirePositions()"
+          [code]="data.axle.code"
+          [interactive]="true"
+          [positionStatus]="positionStatus()"
+          [selectedPosition]="selectedPosition()"
+          (positionSelect)="onPositionSelect($event)"
+        />
+      </div>
+    }
+
+    @if (checkedCount() > 0) {
+      <div class="tvc-form__checked-list">
+        <span class="tvc-form__checked-label">Posisi tersimpan</span>
+        <div class="tvc-form__checked-tags">
+          @for (pos of detail() | keyvalue; track pos.key) {
+            <nz-tag
+              nzMode="closeable"
+              (nzOnClose)="clearPosition(pos.key)"
+              class="tvc-form__checked-tag"
+            >
+              {{ pos.key }} · {{ pos.value.serial_number }}
+            </nz-tag>
+          }
+        </div>
+      </div>
+    }
+  </nz-card>
+
+  <nz-card nzTitle="3. Ringkasan & Submit" class="mb-md" nzSize="small">
+    <div nz-row [nzGutter]="[16, 16]">
+      <div nz-col [nzXs]="24" [nzMd]="8">
+        <label class="tvc-form__label">Odometer Armada (KM)</label>
+        <input
+          nz-input
+          type="number"
+          [ngModel]="odometer()"
+          (ngModelChange)="odometer.set(+$event)"
+        />
+      </div>
+      <div nz-col [nzXs]="24" [nzMd]="16">
+        <label class="tvc-form__label">Catatan Umum</label>
+        <textarea
+          nz-input
+          rows="2"
+          [ngModel]="generalNotes()"
+          (ngModelChange)="generalNotes.set($event)"
+          maxlength="1000"
+          placeholder="Opsional, max 1000 karakter"
+        ></textarea>
+      </div>
+      <div nz-col [nzXs]="24">
+        <label class="tvc-form__label">Foto Umum (max 2)</label>
+        <nz-upload
+          [nzBeforeUpload]="onPhotosUmumChange.bind(this)"
+          [nzShowUploadList]="false"
+          nzAccept="image/*"
+        >
+          <button nz-button type="button" [disabled]="photosUmum().length >= 2">
+            <span nz-icon nzType="upload"></span>
+            Pilih foto
+          </button>
+        </nz-upload>
+        @if (photosUmum().length) {
+          <ul class="tvc-form__file-list">
+            @for (file of photosUmum(); track file.name + $index; let i = $index) {
+              <li>
+                {{ file.name }}
+                <a (click)="removePhotoUmum(i)">hapus</a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+
+    <div class="tvc-form__actions">
+      <button
+        nz-button
+        nzType="primary"
+        [nzLoading]="submitMutation.isPending()"
+        [disabled]="checkedCount() < 1"
+        (click)="submit()"
+      >
+        Submit TVC
+      </button>
+      <a nz-button routerLink="/tire-visual-check">Batal</a>
+    </div>
+  </nz-card>
+}
+
+<nz-modal
+  [nzVisible]="modalOpen()"
+  [nzTitle]="modalPosisi() ? 'Checksheet ' + modalPosisi() : 'Checksheet'"
+  [nzWidth]="720"
+  [nzFooter]="modalEmpty() ? null : modalFooterTpl"
+  (nzOnCancel)="closeModal()"
+>
+  <ng-container *nzModalContent>
+    @if (modalEmpty()) {
+      <nz-alert
+        nzType="info"
+        nzMessage="Posisi kosong"
+        nzDescription="Tidak ada ban terpasang di posisi ini."
+        nzShowIcon
+      />
+    } @else if (modalForm(); as form) {
+      @if (modalBan(); as ban) {
+        <nz-alert
+          class="mb-md"
+          nzType="success"
+          nzShowIcon
+          [nzMessage]="banBannerTitle(ban)"
+          [nzDescription]="banBannerDescription(ban)"
+        />
+      }
+
+      <div class="tvc-form__modal-metrics mb-md">
+        <div class="tvc-form__void-row">
+          <label
+            nz-checkbox
+            [ngModel]="form.void_odo"
+            (ngModelChange)="patchModalForm({ void_odo: $event })"
+          >
+            VOID ODO
+          </label>
+          @if (form.void_odo) {
+            <div class="tvc-form__field tvc-form__field--grow">
+              <label class="tvc-form__label">KM Ban Baru</label>
+              <input
+                nz-input
+                type="number"
+                [ngModel]="form.km_akt_ban_baru"
+                (ngModelChange)="
+                  patchModalForm({ km_akt_ban_baru: $event === '' ? null : +$event })
+                "
+              />
+            </div>
+          }
+        </div>
+
+        <div class="tvc-form__metrics-grid">
+          <div class="tvc-form__field">
+            <label class="tvc-form__label">PSI Aktual</label>
+            <input
+              nz-input
+              type="number"
+              [ngModel]="form.psi_aktual"
+              (ngModelChange)="patchModalForm({ psi_aktual: $event === '' ? null : +$event })"
+            />
+          </div>
+          <div class="tvc-form__field">
+            <label class="tvc-form__label">RTD Aktual (mm)</label>
+            <input
+              nz-input
+              type="number"
+              [ngModel]="form.rtd_aktual"
+              (ngModelChange)="patchModalForm({ rtd_aktual: $event === '' ? null : +$event })"
+            />
+          </div>
+        </div>
+      </div>
+
+      <h4 class="tvc-form__section-title">Item Pengecekan Visual</h4>
+      <div class="tvc-form__komponen-list">
+        @for (entry of komponenEntries(form); track entry[0]) {
+          <div class="tvc-form__komponen">
+            <div class="tvc-form__komponen-head">
+              <div class="tvc-form__komponen-name">
+                <strong>{{ entry[0] }}</strong>
+                @if (entry[1].is_kritis) {
+                  <nz-tag nzColor="error">CRITICAL</nz-tag>
+                }
+              </div>
+              <div class="tvc-form__status-btns">
+                <button
+                  nz-button
+                  nzSize="small"
+                  [nzType]="entry[1].status === 'Baik' ? 'primary' : 'default'"
+                  (click)="setKomponenStatus(entry[0], 'Baik')"
+                >
+                  Baik
+                </button>
+                <button
+                  nz-button
+                  nzSize="small"
+                  [nzType]="entry[1].status === 'Kurang' ? 'primary' : 'default'"
+                  [nzDanger]="entry[1].status === 'Kurang'"
+                  (click)="setKomponenStatus(entry[0], 'Kurang')"
+                >
+                  Kurang
+                </button>
+              </div>
+            </div>
+            <div class="tvc-form__komponen-fields">
+              <input
+                nz-input
+                placeholder="Catatan (opsional)"
+                [ngModel]="entry[1].catatan"
+                (ngModelChange)="updateKomponenField(entry[0], 'catatan', $event)"
+              />
+              @if (entry[0] === 'Lug Nut') {
+                <input
+                  nz-input
+                  type="number"
+                  placeholder="Jumlah baut"
+                  [ngModel]="entry[1].jumlah_baut"
+                  (ngModelChange)="
+                    updateKomponenField(entry[0], 'jumlah_baut', $event === '' ? null : +$event)
+                  "
+                />
+              }
+              @if (entry[0] === 'Shoulder' || entry[0] === 'Sidewall') {
+                <input
+                  nz-input
+                  type="number"
+                  placeholder="Nilai mm"
+                  [ngModel]="entry[1].nilai_mm"
+                  (ngModelChange)="
+                    updateKomponenField(entry[0], 'nilai_mm', $event === '' ? null : +$event)
+                  "
+                />
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="tvc-form__modal-photo">
+        <label class="tvc-form__label">Foto Ban (opsional)</label>
+        <nz-upload
+          [nzBeforeUpload]="onModalPhotoChange.bind(this)"
+          [nzShowUploadList]="false"
+          nzAccept="image/*"
+        >
+          <button nz-button type="button">
+            <span nz-icon nzType="upload"></span>
+            {{ form.foto_ban_name || 'Pilih foto' }}
+          </button>
+        </nz-upload>
+      </div>
+    }
+  </ng-container>
+</nz-modal>
+
+<ng-template #modalFooterTpl>
+  <button nz-button (click)="closeModal()">Batal</button>
+  <button nz-button nzType="primary" (click)="saveModal()">Simpan</button>
+</ng-template>

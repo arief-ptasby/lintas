@@ -1,0 +1,110 @@
+<page-header title="Master Sumbu & Posisi" />
+
+<div nz-row [nzGutter]="16" class="axles-page">
+  @if (canCreate()) {
+    <div nz-col [nzXs]="24" [nzLg]="8">
+      <nz-card nzTitle="Tambah Konfigurasi">
+        <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+          <nz-form-item>
+            <nz-form-label nzRequired>Kode Sumbu</nz-form-label>
+            <nz-form-control nzErrorTip="Kode wajib diisi">
+              <input
+                nz-input
+                formControlName="code"
+                placeholder="CONTOH: AXP-06"
+                class="axles-page__uppercase"
+              />
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>Deskripsi</nz-form-label>
+            <nz-form-control>
+              <input
+                nz-input
+                formControlName="description"
+                placeholder="Cth: 1-2-2 | Truk 16 KL (10 Roda)"
+              />
+            </nz-form-control>
+          </nz-form-item>
+          <div nz-row [nzGutter]="12">
+            <div nz-col [nzSpan]="12">
+              <nz-form-item>
+                <nz-form-label>Tipe</nz-form-label>
+                <nz-form-control>
+                  <lintas-select
+                    formControlName="vehicle_type"
+                    [options]="vehicleTypeOptions"
+                    [showSearch]="false"
+                    placeHolder="—"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+            <div nz-col [nzSpan]="12">
+              <nz-form-item>
+                <nz-form-label>Kapasitas (KL)</nz-form-label>
+                <nz-form-control>
+                  <nz-input-number
+                    formControlName="capacity_kl"
+                    [nzMin]="0"
+                    [nzStep]="0.1"
+                    nzPlaceHolder="16"
+                    class="axles-page__full-width"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          </div>
+          <div nz-row [nzGutter]="12">
+            <div nz-col [nzSpan]="12">
+              <nz-form-item>
+                <nz-form-label nzRequired>Jumlah Sumbu</nz-form-label>
+                <nz-form-control>
+                  <input
+                    nz-input
+                    type="number"
+                    formControlName="axle_count"
+                    min="1"
+                    max="10"
+                    class="axles-page__axle-count"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+            <div nz-col [nzSpan]="12">
+              <nz-form-item>
+                <nz-form-label>Jumlah Cadangan (CAD)</nz-form-label>
+                <nz-form-control>
+                  <input nz-input type="number" formControlName="spare_count" min="0" max="5" />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          </div>
+          <lintas-axle-type-rows
+            formControlName="axle_types"
+            [axleCount]="form.controls.axle_count.value"
+          />
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            class="axles-page__submit"
+            [nzLoading]="createMutation.isPending()"
+          >
+            Simpan Konfigurasi
+          </button>
+        </form>
+      </nz-card>
+    </div>
+  }
+  <div nz-col [nzXs]="24" [nzLg]="canCreate() ? 16 : 24">
+    <lintas-data-table-card
+      #table
+      [url]="tableUrl"
+      [columns]="columns"
+      [actions]="tableActions"
+      searchPlaceholder="Cari Kode Sumbu..."
+      (action)="onTableAction($event)"
+    />
+  </div>
+</div>

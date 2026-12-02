@@ -1,0 +1,37 @@
+<page-header title="Rotasi Ban" />
+
+<lintas-table-filters-card
+  [visible]="filtersVisible()"
+  (apply)="applyFilters()"
+  (reset)="resetFilters()"
+>
+  <div nz-row [nzGutter]="16">
+    <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+      <label class="rotasi__filter-label">Status Approval</label>
+      <nz-select
+        class="rotasi__filter-control"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        nzAllowClear
+        nzPlaceHolder="Semua status"
+      >
+        @for (option of statusOptions; track option.value) {
+          <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+        }
+      </nz-select>
+    </div>
+  </div>
+</lintas-table-filters-card>
+
+<lintas-data-table-card
+  #table
+  [url]="tableUrl"
+  [columns]="columns"
+  [actions]="tableActions"
+  [extraQuery]="filterQuery()"
+  [hasFilters]="true"
+  [filtersVisible]="filtersVisible()"
+  (filtersVisibleChange)="onFiltersVisibleChange($event)"
+  searchPlaceholder="Cari log ID / MT / seri / pengaju..."
+  (action)="onTableAction($event)"
+/>

@@ -1,0 +1,140 @@
+<div class="ba-print">
+  <div class="no-print ba-print__toolbar">
+    <a nz-button routerLink="/berita-acara/{{ baId() }}">Kembali</a>
+    <button nz-button nzType="primary" [disabled]="!item" (click)="print()">Cetak / PDF</button>
+  </div>
+
+  <nz-spin [nzSpinning]="baQuery.isPending()">
+    @if (item; as data) {
+      @let snap = snapshot();
+
+      <article class="ba-print__sheet">
+        <header class="ba-print__header">
+          <div class="ba-print__header-top">
+            <div>
+              <p class="ba-print__app">Lintas Fleet</p>
+              <p class="ba-print__app-sub">Tyre &amp; Fleet Management</p>
+            </div>
+            <div class="ba-print__header-right">
+              <h1>BERITA ACARA</h1>
+              <p class="ba-print__nomor">No: {{ data.document_number }}</p>
+              <p class="ba-print__nomor">Tipe: Tire Visual Check (NO GO)</p>
+            </div>
+          </div>
+          <h2>Berita Acara Tire Visual Check — NO GO</h2>
+        </header>
+
+        <div class="ba-print__nogo">
+          <strong>STATUS: {{ snap.status_akhir ?? 'NO GO' }}</strong>
+          <p>Kendaraan ini dinyatakan TIDAK LAYAK JALAN. Wajib perbaikan sebelum operasi.</p>
+        </div>
+
+        <section class="ba-print__section">
+          <h3>Informasi Inspeksi</h3>
+          <div class="ba-print__meta">
+            <div><span>Log ID</span>{{ snap.log_id || '—' }}</div>
+            <div>
+              <span>Tanggal Inspeksi</span>
+              @if (snap.inspected_at) {
+                {{ snap.inspected_at | date: 'dd MMM yyyy HH:mm' }}
+              } @else {
+                —
+              }
+            </div>
+            <div>
+              <span>Armada (MT)</span>{{ snap.fleet_code || '—' }} ({{ snap.plate_number || '—' }})
+            </div>
+            <div><span>Perusahaan</span>{{ snap.company_name || '—' }}</div>
+            <div><span>Kode Axle</span>{{ snap.axle_code || '—' }}</div>
+            <div><span>Inspector</span>{{ snap.inspector_name || '—' }}</div>
+            <div><span>Approver</span>{{ snap.approver_name || '—' }}</div>
+            <div>
+              <span>Odometer</span>
+              {{ snap.odometer != null ? snap.odometer + ' KM' : '—' }}
+            </div>
+            <div><span>Diterbitkan</span>{{ data.issued_at | date: 'dd MMM yyyy HH:mm' }}</div>
+            <div><span>Dibuat oleh</span>{{ data.created_by_name || '—' }}</div>
+          </div>
+        </section>
+
+        <div class="ba-print__summary">
+          <strong>Ringkasan:</strong>
+          Total {{ snap.total_tires_checked ?? 0 }} ban diperiksa —
+          <strong>{{ snap.total_critical_kurang ?? 0 }} item KRITIS</strong> NOK —
+          {{ snap.total_non_critical_kurang ?? 0 }} non-kritis NOK
+        </div>
+
+        <section class="ba-print__section">
+          <h3>Detail Pemeriksaan per Posisi Ban</h3>
+          @for (entry of positionEntries(); track entry.position) {
+            <div class="ba-print__position">
+              <h4>
+                <span class="ba-print__pos">{{ entry.position }}</span>
+                {{ entry.value.serial_number || '—' }}
+                <small>{{ entry.value.brand || '' }} · {{ entry.value.size || '' }}</small>
+              </h4>
+              <p>
+                RTD {{ entry.value.rtd_aktual ?? '—' }} mm · PSI {{ entry.value.psi_aktual ?? '—' }}
+                @if (entry.value.km_akt_ban != null) {
+                  · KM {{ entry.value.km_akt_ban }}
+                }
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Komponen</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (comp of componentEntries(entry.value); track comp[0]) {
+                    <tr>
+                      <td>
+                        {{ comp[0] }}
+                        @if (comp[1].is_kritis) {
+                          <em>CRITICAL</em>
+                        }
+                      </td>
+                      <td [class.ba-print__status-kurang]="comp[1].status !== 'Baik'">
+                        {{ comp[1].status }}
+                      </td>
+                      <td>{{ comp[1].catatan || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @empty {
+            <p class="ba-print__empty">Tidak ada detail posisi.</p>
+          }
+        </section>
+
+        @if (snap.general_notes) {
+          <section class="ba-print__section">
+            <h3>Catatan Inspector</h3>
+            <p class="ba-print__notes">{{ snap.general_notes }}</p>
+          </section>
+        }
+
+        <footer class="ba-print__sign">
+          <div>
+            <p>Inspector</p>
+            <p class="ba-print__sign-name">{{ snap.inspector_name || '………………' }}</p>
+          </div>
+          <div>
+            <p>Approver / Leader</p>
+            <p class="ba-print__sign-name">{{ snap.approver_name || '………………' }}</p>
+          </div>
+        </footer>
+
+        <p class="ba-print__footer">
+          Dokumen digenerate otomatis oleh Lintas Fleet pada
+          {{ data.issued_at | date: 'dd MMM yyyy HH:mm:ss' }}
+        </p>
+      </article>
+    } @else if (!baQuery.isPending()) {
+      <p class="ba-print__empty">Berita acara tidak ditemukan.</p>
+    }
+  </nz-spin>
+</div>

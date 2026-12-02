@@ -1,0 +1,188 @@
+<page-header [title]="item?.log_id ?? 'Detail Rotasi'" [extra]="headerActions() ?? null">
+  <nav class="rotasi-detail__breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/rotasi">Rotasi Ban</a>
+    <span aria-hidden="true"> / </span>
+    <span>Detail</span>
+  </nav>
+
+  <ng-template #headerActionsTpl>
+    @if (canUpdate() && canEdit()) {
+      <button nz-button (click)="openEdit()">Edit</button>
+    }
+    @if (canApprove() && isPending()) {
+      <button nz-button nzType="primary" class="ml-sm" (click)="openApprove()">Approve</button>
+      <button nz-button nzDanger class="ml-sm" (click)="openReject()">Reject</button>
+    }
+    @if (canCancel() && isPending()) {
+      <button nz-button class="ml-sm" (click)="openCancel()">Cancel</button>
+    }
+  </ng-template>
+</page-header>
+
+<nz-spin [nzSpinning]="detailQuery.isPending()">
+  @if (item; as data) {
+    <nz-card class="mb-md" nzSize="small">
+      <div class="rotasi-detail__summary-top">
+        <nz-tag [nzColor]="statusColor(data.status_approval)">{{ data.status_approval }}</nz-tag>
+        <p class="rotasi-detail__subtitle">
+          {{ data.source_fleet_code }} {{ data.source_position }} → {{ data.target_fleet_code }}
+          {{ data.target_position }}
+        </p>
+      </div>
+
+      <div nz-row [nzGutter]="[16, 16]">
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="rotasi-detail__stat">
+            <div class="rotasi-detail__stat-label">Ban Asal</div>
+            <div class="rotasi-detail__stat-value">{{ data.source_serial_number }}</div>
+            <div class="rotasi-detail__stat-sub">
+              {{ data.source_fleet_code }} · {{ data.source_position }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="rotasi-detail__stat">
+            <div class="rotasi-detail__stat-label">Ban Tujuan (saat ajuan)</div>
+            <div class="rotasi-detail__stat-value">{{ data.target_serial_number ?? '—' }}</div>
+            <div class="rotasi-detail__stat-sub">
+              {{ data.target_fleet_code }} · {{ data.target_position }}
+            </div>
+          </div>
+        </div>
+        <div nz-col [nzXs]="24" [nzSm]="12" [nzMd]="8">
+          <div class="rotasi-detail__stat">
+            <div class="rotasi-detail__stat-label">Pengaju</div>
+            <div class="rotasi-detail__stat-value">{{ data.submitter_name }}</div>
+            <div class="rotasi-detail__stat-sub">
+              {{ data.submitted_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </nz-card>
+
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzXs]="24" [nzLg]="14">
+        <nz-card nzTitle="Keterangan" class="mb-md" nzSize="small">
+          <p>{{ data.notes || '—' }}</p>
+        </nz-card>
+
+        @if (data.photos_before.length || data.photos_after.length) {
+          <nz-card nzTitle="Foto" class="mb-md" nzSize="small">
+            @if (data.photos_before.length) {
+              <h4>Sebelum</h4>
+              <div class="rotasi-detail__photos">
+                @for (photo of data.photos_before; track photo.path) {
+                  <img [src]="'/' + photo.path" [alt]="photo.caption || 'Foto sebelum'" />
+                }
+              </div>
+            }
+            @if (data.photos_after.length) {
+              <h4>Sesudah</h4>
+              <div class="rotasi-detail__photos">
+                @for (photo of data.photos_after; track photo.path) {
+                  <img [src]="'/' + photo.path" [alt]="photo.caption || 'Foto sesudah'" />
+                }
+              </div>
+            }
+          </nz-card>
+        }
+      </div>
+
+      <div nz-col [nzXs]="24" [nzLg]="10">
+        @if (data.berita_acara; as ba) {
+          <nz-card nzTitle="Berita Acara" class="mb-md" nzSize="small">
+            <div>
+              Nomor: <strong>{{ ba.document_number }}</strong>
+            </div>
+            <div class="rotasi-detail__stat-sub">
+              {{ ba.issued_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+            <button nz-button nzType="link" class="rotasi-detail__ba-link" (click)="openBa(ba.id)">
+              Lihat detail Berita Acara
+            </button>
+          </nz-card>
+        }
+
+        @if (data.approver_name) {
+          <nz-card nzTitle="Approval" class="mb-md" nzSize="small">
+            <div>{{ data.approver_name }} ({{ data.approver_email }})</div>
+            <div class="rotasi-detail__stat-sub">
+              {{ data.approved_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+            @if (data.approval_notes) {
+              <p class="mt-sm">{{ data.approval_notes }}</p>
+            }
+          </nz-card>
+        }
+
+        @if (data.cancelled_by) {
+          <nz-card nzTitle="Pembatalan" class="mb-md" nzSize="small">
+            <div>{{ data.cancelled_by }}</div>
+            <div class="rotasi-detail__stat-sub">
+              {{ data.cancelled_at | date: 'dd MMM yyyy HH:mm' }}
+            </div>
+            @if (data.cancel_reason) {
+              <p class="mt-sm">{{ data.cancel_reason }}</p>
+            }
+          </nz-card>
+        }
+      </div>
+    </div>
+  }
+</nz-spin>
+
+<nz-modal
+  [nzVisible]="approveModalVisible()"
+  nzTitle="Approve Rotasi"
+  [nzOkLoading]="approveMutation.isPending()"
+  (nzOnOk)="submitApprove()"
+  (nzOnCancel)="approveModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <p>Ban akan dipindahkan / di-swap sesuai pengajuan.</p>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="approveNotes()"
+      (ngModelChange)="approveNotes.set($event)"
+      placeholder="Catatan approval (opsional)"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="rejectModalVisible()"
+  nzTitle="Reject Rotasi"
+  [nzOkLoading]="rejectMutation.isPending()"
+  (nzOnOk)="submitReject()"
+  (nzOnCancel)="rejectModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="rejectNotes()"
+      (ngModelChange)="rejectNotes.set($event)"
+      placeholder="Alasan penolakan (wajib)"
+    ></textarea>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="cancelModalVisible()"
+  nzTitle="Cancel Rotasi"
+  [nzOkLoading]="cancelMutation.isPending()"
+  (nzOnOk)="submitCancel()"
+  (nzOnCancel)="cancelModalVisible.set(false)"
+>
+  <ng-container *nzModalContent>
+    <textarea
+      nz-input
+      rows="3"
+      [ngModel]="cancelReason()"
+      (ngModelChange)="cancelReason.set($event)"
+      placeholder="Alasan pembatalan (opsional)"
+    ></textarea>
+  </ng-container>
+</nz-modal>

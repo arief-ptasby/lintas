@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ng-zorro": {
+      "command": "npx",
+      "args": ["-y", "mcp-server-ngzorro@0.7.3"]
+    }
+  }
+}

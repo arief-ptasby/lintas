@@ -1,0 +1,64 @@
+<page-header [title]="isEdit() ? 'Edit Gudang' : 'Tambah Gudang'" />
+
+<nz-card class="lintas-form-card">
+  <form nz-form [formGroup]="form" (ngSubmit)="submit()" nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Kode</nz-form-label>
+          <nz-form-control nzErrorTip="Kode wajib diisi">
+            <input nz-input formControlName="code" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Nama</nz-form-label>
+          <nz-form-control nzErrorTip="Nama wajib diisi">
+            <input nz-input formControlName="name" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Regional</nz-form-label>
+          <nz-form-control nzErrorTip="Regional wajib dipilih">
+            <lintas-select
+              formControlName="regional_id"
+              [options]="regionalOptions"
+              placeHolder="Pilih regional"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label nzRequired>Terminal</nz-form-label>
+          <nz-form-control nzErrorTip="Terminal wajib dipilih">
+            <lintas-select
+              formControlName="terminal_id"
+              [options]="terminalOptions"
+              placeHolder="Pilih terminal"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      @if (isEdit()) {
+        <div nz-col [nzSpan]="12">
+          <nz-form-item>
+            <nz-form-control>
+              <label nz-checkbox formControlName="is_active">Aktif</label>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      }
+    </div>
+
+    <div class="lintas-form-card__actions">
+      <button nz-button nzType="primary" type="submit" [nzLoading]="saveMutation.isPending()">
+        Simpan
+      </button>
+      <button nz-button type="button" class="ml-sm" (click)="cancel()">Batal</button>
+    </div>
+  </form>
+</nz-card>
