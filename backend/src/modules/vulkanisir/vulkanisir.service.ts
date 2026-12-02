@@ -237,6 +237,10 @@ export class VulkanisirService {
     if (ban.status !== TireInventoryStatus.Gudang) {
       throw new BadRequestException('Ban harus berstatus Gudang untuk bisa divulkanisir.');
     }
+    if (!ban.warehouse) {
+      throw new BadRequestException('Ban tidak terhubung ke master gudang.');
+    }
+    const warehouse = ban.warehouse;
     if (ban.condition !== TireCondition.Baru && ban.condition !== TireCondition.Vulkanisir) {
       throw new BadRequestException('Kondisi ban harus Baru atau Vulkanisir.');
     }
@@ -270,8 +274,8 @@ export class VulkanisirService {
           status: VulkanisirStatus.Proses,
           inspector_name: input.actor.name,
           inspector_email: input.actor.email,
-          regional_id: ban.warehouse.regional_id,
-          terminal_id: ban.warehouse.terminal_id,
+          regional_id: warehouse.regional_id,
+          terminal_id: warehouse.terminal_id,
           notes: input.notes?.trim() || null,
         },
         select: detailSelect,

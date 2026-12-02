@@ -306,26 +306,91 @@ model VehicleDocument {
 }
 
 model Warehouse {
+  id            Int      @id @default(autoincrement())
+  code          String   @unique
+  name          String
+  address       String?
+  capacity_tire Int?
+  storage_type  String?
+  regional_id   Int
+  terminal_id   Int
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  regional           Regional                    @relation(fields: [regional_id], references: [id])
+  terminal           Terminal                    @relation(fields: [terminal_id], references: [id])
+  inventoryBans      InventoryBan[]
+  storageZones       WarehouseStorageZone[]
+  storageMovements   WarehouseStorageMovement[]
+
+  @@map("warehouses")
+}
+
+model WarehouseStorageZone {
+  id               Int      @id @default(autoincrement())
+  warehouse_id     Int
+  code             String
+  name             String
+  storage_type     String
+  is_staging       Boolean  @default(false)
+  capacity_max     Int?
+  capacity_current Int      @default(0)
+  sort_order       Int      @default(0)
+  is_active        Boolean  @default(true)
+  notes            String?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  warehouse        Warehouse                  @relation(fields: [warehouse_id], references: [id])
+  inventoryBans    InventoryBan[]
+  storageMovements WarehouseStorageMovement[]
+
+  @@unique([warehouse_id, code])
+  @@map("warehouse_storage_zones")
+}
+
+model WarehouseStorageMovement {
+  id               Int      @id @default(autoincrement())
+  warehouse_id     Int
+  zone_id          Int
+  inventory_ban_id Int?
+  movement_type    String
+  qty_delta        Int
+  balance_after    Int
+  reference_type   String?
+  reference_id     Int?
+  notes            String?
+  user_id          Int?
+  created_at       DateTime @default(now())
+
+  warehouse     Warehouse            @relation(fields: [warehouse_id], references: [id])
+  zone          WarehouseStorageZone @relation(fields: [zone_id], references: [id])
+  inventory_ban InventoryBan?        @relation(fields: [inventory_ban_id], references: [id])
+
+  @@index([zone_id, created_at])
+  @@index([warehouse_id, created_at])
+  @@map("warehouse_storage_movements")
+}
+
+model DiChecklistCategory {
   id          Int      @id @default(autoincrement())
   code        String   @unique
-  name        String
-  regional_id Int
-  terminal_id Int
+  name        String   @unique
+  description String?
+  sort_order  Int      @default(0)
   is_active   Boolean  @default(true)
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
+  items       DiChecklistItem[]
 
-  regional      Regional       @relation(fields: [regional_id], references: [id])
-  terminal      Terminal       @relation(fields: [terminal_id], references: [id])
-  inventoryBans InventoryBan[]
-
-  @@map("warehouses")
+  @@map("di_checklist_categories")
 }
 
 model DiChecklistItem {
   id          Int      @id @default(autoincrement())
   item_code   String   @unique
-  category    String
+  category_id Int
   name        String
   description String?
   group_type  String?
@@ -334,6 +399,7 @@ model DiChecklistItem {
   is_active   Boolean  @default(true)
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
+  category    DiChecklistCategory @relation(fields: [category_id], references: [id])
 
   @@map("di_checklist_items")
 }
@@ -375,7 +441,8 @@ model InventoryBan {
   tire_size_id       Int
   condition          TireCondition
   status             TireInventoryStatus
-  warehouse_id       Int
+  warehouse_id       Int?
+  warehouse_zone_id  Int?
   vehicle_id         Int?
   tire_position      String?
   odometer_km        Int                 @default(0)
@@ -391,9 +458,11 @@ model InventoryBan {
   updated_at         DateTime            @updatedAt
 
   tire_size        TireSize             @relation(fields: [tire_size_id], references: [id])
-  warehouse        Warehouse            @relation(fields: [warehouse_id], references: [id])
+  warehouse        Warehouse?           @relation(fields: [warehouse_id], references: [id])
+  warehouse_zone   WarehouseStorageZone? @relation(fields: [warehouse_zone_id], references: [id])
   vehicle          Vehicle?             @relation(fields: [vehicle_id], references: [id])
   transaction_logs TireTransactionLog[]
+  storageMovements WarehouseStorageMovement[]
   vulkanisir_logs  LogVulkanisir[]
   tvc_follow_ups   TvcFollowUp[]
 

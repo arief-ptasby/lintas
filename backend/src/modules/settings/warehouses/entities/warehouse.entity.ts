@@ -33,6 +33,15 @@ export class Warehouse {
   name!: string;
 
   @Expose()
+  address!: string | null;
+
+  @Expose()
+  capacity_tire!: number | null;
+
+  @Expose()
+  storage_type!: string | null;
+
+  @Expose()
   regional_id!: number;
 
   @Expose()

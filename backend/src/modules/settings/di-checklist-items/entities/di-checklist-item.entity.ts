@@ -1,4 +1,18 @@
-import { Expose } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
+
+export class DiChecklistItemCategoryRef {
+  @Expose()
+  id!: number;
+
+  @Expose()
+  code!: string;
+
+  @Expose()
+  name!: string;
+
+  @Expose()
+  is_active!: boolean;
+}
 
 export class DiChecklistItem {
   @Expose()
@@ -8,7 +22,11 @@ export class DiChecklistItem {
   item_code!: string;
 
   @Expose()
-  category!: string;
+  category_id!: number;
+
+  @Expose()
+  @Type(() => DiChecklistItemCategoryRef)
+  category!: DiChecklistItemCategoryRef;
 
   @Expose()
   name!: string;

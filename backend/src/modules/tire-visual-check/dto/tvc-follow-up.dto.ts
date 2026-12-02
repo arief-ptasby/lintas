@@ -35,6 +35,14 @@ export class ExecuteTvcFollowUpDto {
   condition_akhir?: TireCondition;
 
   @ApiPropertyOptional()
+  @ValidateIf((o: ExecuteTvcFollowUpDto) =>
+    ['LEPAS_GUDANG', 'VULKANISIR'].includes(o.action_type),
+  )
+  @Type(() => Number)
+  @IsInt()
+  warehouse_id?: number;
+
+  @ApiPropertyOptional()
   @ValidateIf((o: ExecuteTvcFollowUpDto) => o.action_type === 'VULKANISIR')
   @IsString()
   @IsNotEmpty()

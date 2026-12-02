@@ -21,7 +21,10 @@ Monorepo ini menggabungkan **backend** (NestJS) dan **frontend** (Angular ng-ala
 | Master perusahaan | `settings/companies` | `settings/companies/` | `settings/` | `companies.*` |
 | Master sumbu/roda | `settings/axles` | `settings/axles/` | `settings/` | `axles.*` |
 | Gudang | `settings/warehouses` | `settings/warehouses/` | `settings/` | `warehouses.*` |
-| Checklist DI | `settings/di-checklist-items` | `settings/di-checklist-items/` | `settings/` | `di_checklist_items.*` |
+| Zona gudang (WMS) | `settings/warehouse-storage-zones` | `settings/warehouse-storage-zones/` | `settings/warehouses` (detail) | `warehouse_storage_zones.*` |
+| Putaway gudang | `warehouse-putaway` | `warehouse-putaway/` | `warehouse-putaway/` | `warehouse_putaway.*` |
+| Checklist DI — kategori | `settings/di-checklist-categories` | `settings/di-checklist/` (panel kiri) | `settings/di-checklist` | `di_checklist_categories.*` |
+| Checklist DI — item | `settings/di-checklist-items` | `settings/di-checklist/` (panel kanan) | `settings/di-checklist` | `di_checklist_items.*` |
 | Ukuran ban | `settings/tire-sizes` | `settings/tire-sizes/` | `settings/` | `tire_sizes.*` |
 | Checklist ban (TVC) | `settings/tire-checklist-items` | `settings/tire-checklist-items/` | `settings/` | `tire_checklist_items.*` |
 | Kendaraan | `vehicles` | `vehicles/` | `vehicles/` | `vehicles.*` |

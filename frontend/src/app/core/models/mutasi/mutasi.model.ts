@@ -96,6 +96,7 @@ export interface LepasBanPayload {
   unmount_odometer_km: number;
   status_akhir: 'Gudang' | 'Proses_Vulka' | 'Afkir';
   condition_akhir: TireCondition;
+  warehouse_id?: number;
   notes?: string;
 }
 

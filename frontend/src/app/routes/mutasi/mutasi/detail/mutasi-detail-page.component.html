@@ -222,6 +222,17 @@
         (ngModelChange)="lepasStatus.set($event)"
       />
     </div>
+    @if (lepasTargetsGudang()) {
+      <div class="mutasi-detail__field">
+        <label>Gudang tujuan (staging)</label>
+        <lintas-select
+          [options]="lepasWarehouseSelectOptions()"
+          [ngModel]="lepasWarehouseId()"
+          (ngModelChange)="lepasWarehouseId.set($event)"
+          placeholder="Pilih gudang"
+        />
+      </div>
+    }
     <div class="mutasi-detail__field">
       <label>Kondisi Akhir</label>
       <lintas-select

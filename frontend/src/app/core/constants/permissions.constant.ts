@@ -157,6 +157,34 @@ export const PERMISSION_TREE: PermissionNode[] = [
     ],
   },
   {
+    name: 'Warehouse Storage Zones',
+    slug: 'warehouse_storage_zones',
+    children: [
+      { name: 'Read', slug: 'warehouse_storage_zones.read' },
+      { name: 'Create', slug: 'warehouse_storage_zones.create' },
+      { name: 'Update', slug: 'warehouse_storage_zones.update' },
+      { name: 'Delete', slug: 'warehouse_storage_zones.delete' },
+    ],
+  },
+  {
+    name: 'Warehouse Putaway',
+    slug: 'warehouse_putaway',
+    children: [
+      { name: 'Read', slug: 'warehouse_putaway.read' },
+      { name: 'Create', slug: 'warehouse_putaway.create' },
+    ],
+  },
+  {
+    name: 'DI Checklist Categories',
+    slug: 'di_checklist_categories',
+    children: [
+      { name: 'Read', slug: 'di_checklist_categories.read' },
+      { name: 'Create', slug: 'di_checklist_categories.create' },
+      { name: 'Update', slug: 'di_checklist_categories.update' },
+      { name: 'Delete', slug: 'di_checklist_categories.delete' },
+    ],
+  },
+  {
     name: 'DI Checklist Items',
     slug: 'di_checklist_items',
     children: [
@@ -250,6 +278,16 @@ export const PERMISSIONS = {
     MOUNT: 'mutasi.mount',
     UNMOUNT: 'mutasi.unmount',
   },
+  WAREHOUSE_PUTAWAY: {
+    READ: 'warehouse_putaway.read',
+    CREATE: 'warehouse_putaway.create',
+  },
+  WAREHOUSE_STORAGE_ZONES: {
+    READ: 'warehouse_storage_zones.read',
+    CREATE: 'warehouse_storage_zones.create',
+    UPDATE: 'warehouse_storage_zones.update',
+    DELETE: 'warehouse_storage_zones.delete',
+  },
   BERITA_ACARA: {
     READ: 'berita_acara.read',
     GENERATE: 'berita_acara.generate',
@@ -298,6 +336,12 @@ export const PERMISSIONS = {
     CREATE: 'warehouses.create',
     UPDATE: 'warehouses.update',
     DELETE: 'warehouses.delete',
+  },
+  DI_CHECKLIST_CATEGORIES: {
+    READ: 'di_checklist_categories.read',
+    CREATE: 'di_checklist_categories.create',
+    UPDATE: 'di_checklist_categories.update',
+    DELETE: 'di_checklist_categories.delete',
   },
   DI_CHECKLIST_ITEMS: {
     READ: 'di_checklist_items.read',

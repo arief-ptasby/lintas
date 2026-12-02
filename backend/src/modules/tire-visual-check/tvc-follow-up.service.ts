@@ -288,6 +288,12 @@ export class TvcFollowUpService {
       if (dto.unmount_odometer_km == null) {
         throw new BadRequestException('unmount_odometer_km is required');
       }
+      if (
+        (dto.action_type === 'LEPAS_GUDANG' || dto.action_type === 'VULKANISIR') &&
+        !dto.warehouse_id
+      ) {
+        throw new BadRequestException('warehouse_id wajib dipilih untuk lepas ke gudang');
+      }
 
       const photos = await this.mutasiService.prepareLepasPhotos(files);
       const ban = await this.prisma.inventoryBan.findUnique({
@@ -313,6 +319,8 @@ export class TvcFollowUpService {
             actor,
             tvcId,
             tvcFollowUpId: item.id,
+            warehouseId: dto.warehouse_id,
+            userId: user.sub,
             tx,
             skipBa: true,
           });
@@ -392,6 +400,8 @@ export class TvcFollowUpService {
           actor,
           tvcId,
           tvcFollowUpId: item.id,
+          warehouseId: dto.warehouse_id,
+          userId: user.sub,
         });
         tireTransactionLogId = lepas.log.id;
         mutasiBaId = lepas.beritaAcara?.id ?? null;

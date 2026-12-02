@@ -443,6 +443,17 @@
           (ngModelChange)="followUpOdometer.set($event === '' || $event == null ? null : +$event)"
         />
 
+        @if (followUpNeedsWarehouse()) {
+          <label class="tvc-detail__filter-label">Gudang tujuan (staging)</label>
+          <lintas-select
+            class="mb-md"
+            [options]="followUpWarehouseOptions()"
+            [ngModel]="followUpWarehouseId()"
+            (ngModelChange)="followUpWarehouseId.set($event)"
+            placeholder="Pilih gudang"
+          />
+        }
+
         @if (followUpAction() !== 'LEPAS_AFKIR') {
           <label class="tvc-detail__filter-label">Kondisi akhir</label>
           <nz-select

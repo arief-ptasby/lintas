@@ -41,6 +41,18 @@
             <span>{{ item.name }}</span>
           </div>
           <div class="warehouse-detail__field">
+            <span class="warehouse-detail__label">Alamat</span>
+            <span>{{ item.address || '—' }}</span>
+          </div>
+          <div class="warehouse-detail__field">
+            <span class="warehouse-detail__label">Tipe penyimpanan</span>
+            <span>{{ storageTypeLabel(item.storage_type) }}</span>
+          </div>
+          <div class="warehouse-detail__field">
+            <span class="warehouse-detail__label">Kapasitas (slot ban)</span>
+            <span>{{ item.capacity_tire ?? '—' }}</span>
+          </div>
+          <div class="warehouse-detail__field">
             <span class="warehouse-detail__label">Regional</span>
             <span>{{ item.regional.name }}</span>
           </div>
@@ -141,7 +153,130 @@
             </nz-spin>
           }
         </nz-card>
+
+        @if (canReadZones()) {
+          <nz-card nzTitle="Zona penyimpanan" class="mt-md">
+            @if (canManageZones()) {
+              <button nz-button nzType="primary" nzSize="small" class="mb-sm" (click)="openCreateZone()">
+                Tambah zona
+              </button>
+            }
+            <nz-spin [nzSpinning]="zonesQuery.isPending()">
+              <nz-table
+                nzSize="small"
+                [nzData]="zonesQuery.data() ?? []"
+                [nzShowPagination]="false"
+              >
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama</th>
+                    <th>Tipe</th>
+                    <th>Staging</th>
+                    <th>Saat ini</th>
+                    <th>Maks</th>
+                    <th>%</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (zone of zonesQuery.data() ?? []; track zone.id) {
+                    <tr>
+                      <td>{{ zone.code }}</td>
+                      <td>{{ zone.name }}</td>
+                      <td>{{ storageTypeLabel(zone.storage_type) }}</td>
+                      <td>{{ zone.is_staging ? 'Ya' : '—' }}</td>
+                      <td>{{ zone.capacity_current }}</td>
+                      <td>{{ zone.capacity_max ?? '∞' }}</td>
+                      <td>{{ zone.utilization_percent ?? '—' }}</td>
+                      <td>
+                        <a (click)="openHistory(zone)">Histori</a>
+                        @if (!zone.is_staging && canDeleteZone() && zone.is_active) {
+                          <a
+                            nz-popconfirm
+                            nzPopconfirmTitle="Nonaktifkan zona ini?"
+                            (nzOnConfirm)="deleteZoneMutation.mutate(zone.id)"
+                            class="ml-sm"
+                          >
+                            Nonaktifkan
+                          </a>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </nz-table>
+            </nz-spin>
+          </nz-card>
+        }
       </div>
     </div>
   }
 </nz-spin>
+
+<nz-modal
+  [nzVisible]="zoneCreateOpen()"
+  nzTitle="Tambah zona penyimpanan"
+  [nzOkLoading]="createZoneMutation.isPending()"
+  (nzOnCancel)="zoneCreateOpen.set(false)"
+  (nzOnOk)="submitCreateZone()"
+>
+  <ng-container *nzModalContent>
+    <label>Nama zona</label>
+    <input nz-input class="mb-md" [ngModel]="zoneName()" (ngModelChange)="zoneName.set($event)" />
+    <label>Tipe penyimpanan</label>
+    <lintas-select
+      class="mb-md"
+      [options]="storageTypeOptions"
+      [ngModel]="zoneStorageType()"
+      (ngModelChange)="zoneStorageType.set($event)"
+    />
+    <label>Kapasitas maksimum (slot ban)</label>
+    <input
+      nz-input
+      type="number"
+      [ngModel]="zoneCapacityMax()"
+      (ngModelChange)="zoneCapacityMax.set($event === '' ? null : +$event)"
+    />
+  </ng-container>
+</nz-modal>
+
+<nz-drawer
+  [nzVisible]="historyOpen()"
+  [nzTitle]="'Histori · ' + (historyZone()?.code ?? '')"
+  [nzWidth]="520"
+  (nzOnClose)="historyOpen.set(false)"
+>
+  <nz-spin [nzSpinning]="movementsQuery.isPending()">
+  <nz-table
+    nzSize="small"
+    [nzData]="historyMovements"
+    [nzFrontPagination]="false"
+    [nzTotal]="movementsQuery.data()?.total ?? 0"
+    [nzPageIndex]="historyPage()"
+    [nzPageSize]="20"
+    (nzPageIndexChange)="historyPage.set($event)"
+  >
+    <thead>
+      <tr>
+        <th>Waktu</th>
+        <th>Tipe</th>
+        <th>Δ</th>
+        <th>Saldo</th>
+        <th>Ban</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (m of historyMovements; track m.id) {
+        <tr>
+          <td>{{ m.created_at | date: 'dd MMM yyyy HH:mm' }}</td>
+          <td>{{ m.movement_type }}</td>
+          <td>{{ m.qty_delta }}</td>
+          <td>{{ m.balance_after }}</td>
+          <td>{{ m.inventory_ban?.serial_number ?? '—' }}</td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+  </nz-spin>
+</nz-drawer>

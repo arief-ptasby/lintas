@@ -1,7 +1,15 @@
+export interface DiChecklistItemCategoryRef {
+  id: number;
+  code: string;
+  name: string;
+  is_active: boolean;
+}
+
 export interface DiChecklistItem {
   id: number;
   item_code: string;
-  category: string;
+  category_id: number;
+  category: DiChecklistItemCategoryRef;
   name: string;
   description: string | null;
   group_type: string | null;
@@ -14,13 +22,14 @@ export interface DiChecklistItem {
 
 export interface DiChecklistItemQuery {
   q?: string;
+  category_id?: number;
   group_type?: string;
   is_critical?: boolean;
   show_inactive?: boolean;
 }
 
 export interface CreateDiChecklistItem {
-  category: string;
+  category_id: number;
   name: string;
   description?: string;
   group_type?: string;
@@ -28,7 +37,7 @@ export interface CreateDiChecklistItem {
 }
 
 export interface UpdateDiChecklistItem {
-  category?: string;
+  category_id?: number;
   name?: string;
   description?: string;
   group_type?: string;
@@ -36,7 +45,6 @@ export interface UpdateDiChecklistItem {
   sort_order?: number;
 }
 
-/** Item shape returned by GET /grouped — for Daily Inspection forms. */
 export interface DiChecklistGroupedItem {
   item_code: string;
   name: string;
@@ -46,4 +54,16 @@ export interface DiChecklistGroupedItem {
   sort_order: number;
 }
 
-export type DiChecklistGrouped = Record<string, DiChecklistGroupedItem[]>;
+export interface DiChecklistGroupedCategory {
+  id: number;
+  code: string;
+  name: string;
+  sort_order: number;
+  items: DiChecklistGroupedItem[];
+}
+
+export interface DiChecklistGrouped {
+  categories: DiChecklistGroupedCategory[];
+  /** Legacy map keyed by category display name — for existing DI form consumers. */
+  by_category_name: Record<string, DiChecklistGroupedItem[]>;
+}

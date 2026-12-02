@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 import { PaginationDto } from '../../../../common/dto/pagination.dto';
+import { WAREHOUSE_STORAGE_TYPES } from '../../../../common/constants/warehouse-storage-type.constant';
 
 export class FindWarehouseDto extends PaginationDto {
   @ApiPropertyOptional()
@@ -27,6 +28,28 @@ export class CreateWarehouseDto {
   @IsString()
   @IsNotEmpty()
   name!: string;
+
+  @ApiPropertyOptional({ description: 'Alamat lengkap gudang' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  address?: string;
+
+  @ApiPropertyOptional({ description: 'Kapasitas penyimpanan (slot ban)' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  capacity_tire?: number;
+
+  @ApiPropertyOptional({
+    enum: WAREHOUSE_STORAGE_TYPES,
+    description: 'Tipe penyimpanan: racking, staging floor, dll.',
+  })
+  @IsOptional()
+  @IsString()
+  @IsIn([...WAREHOUSE_STORAGE_TYPES])
+  storage_type?: string;
 
   @ApiProperty()
   @Type(() => Number)
@@ -56,6 +79,25 @@ export class UpdateWarehouseDto {
   @IsString()
   @IsNotEmpty()
   name?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  address?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  capacity_tire?: number;
+
+  @ApiPropertyOptional({ enum: WAREHOUSE_STORAGE_TYPES })
+  @IsOptional()
+  @IsString()
+  @IsIn([...WAREHOUSE_STORAGE_TYPES])
+  storage_type?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

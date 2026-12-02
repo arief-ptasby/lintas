@@ -17,6 +17,7 @@ import {
   mutationErrorMessage,
   parseRouteId,
   UpdateWarehouse,
+  WAREHOUSE_STORAGE_TYPE_OPTIONS,
   WarehousesService,
 } from '@core';
 import { PageHeaderModule } from '@delon/abc/page-header';
@@ -50,9 +51,14 @@ export class WarehouseFormPageComponent {
   readonly selectedRegionalId = signal<number | undefined>(undefined);
   readonly terminalsQuery = injectTerminalsListQuery(() => this.selectedRegionalId());
 
+  readonly storageTypeOptions = WAREHOUSE_STORAGE_TYPE_OPTIONS;
+
   form = this.fb.nonNullable.group({
     code: ['', [Validators.required]],
     name: ['', [Validators.required]],
+    address: [''],
+    capacity_tire: [null as number | null],
+    storage_type: [null as string | null],
     regional_id: [null as number | null, [Validators.required]],
     terminal_id: [null as number | null, [Validators.required]],
     is_active: [true],
@@ -76,6 +82,9 @@ export class WarehouseFormPageComponent {
       this.form.patchValue({
         code: warehouse.code,
         name: warehouse.name,
+        address: warehouse.address ?? '',
+        capacity_tire: warehouse.capacity_tire,
+        storage_type: warehouse.storage_type,
         regional_id: warehouse.regional_id,
         terminal_id: warehouse.terminal_id,
         is_active: warehouse.is_active,
@@ -110,6 +119,9 @@ export class WarehouseFormPageComponent {
         const payload: UpdateWarehouse = {
           code: raw.code,
           name: raw.name,
+          address: raw.address?.trim() || undefined,
+          capacity_tire: raw.capacity_tire ?? undefined,
+          storage_type: (raw.storage_type as CreateWarehouse['storage_type']) ?? undefined,
           regional_id: raw.regional_id ?? undefined,
           terminal_id: raw.terminal_id ?? undefined,
           is_active: raw.is_active,
@@ -120,6 +132,9 @@ export class WarehouseFormPageComponent {
       const payload: CreateWarehouse = {
         code: raw.code,
         name: raw.name,
+        address: raw.address?.trim() || undefined,
+        capacity_tire: raw.capacity_tire ?? undefined,
+        storage_type: (raw.storage_type as CreateWarehouse['storage_type']) ?? undefined,
         regional_id: raw.regional_id!,
         terminal_id: raw.terminal_id!,
         is_active: raw.is_active,

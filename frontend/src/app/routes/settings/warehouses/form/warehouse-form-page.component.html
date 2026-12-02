@@ -31,6 +31,40 @@
           </nz-form-control>
         </nz-form-item>
       </div>
+      <div nz-col [nzSpan]="24">
+        <nz-form-item>
+          <nz-form-label>Alamat gudang</nz-form-label>
+          <nz-form-control>
+            <textarea nz-input formControlName="address" rows="2" placeholder="Jl. ..."></textarea>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label>Tipe penyimpanan</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="storage_type" nzAllowClear nzPlaceHolder="Pilih tipe">
+              @for (opt of storageTypeOptions; track opt.value) {
+                <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col [nzSpan]="12">
+        <nz-form-item>
+          <nz-form-label>Kapasitas (slot ban)</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              type="number"
+              formControlName="capacity_tire"
+              min="0"
+              placeholder="Contoh: 500"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
       <div nz-col [nzSpan]="12">
         <nz-form-item>
           <nz-form-label nzRequired>Terminal</nz-form-label>

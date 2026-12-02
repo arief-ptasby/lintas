@@ -96,6 +96,9 @@ export class RoleSeeder implements Seeder {
         item.name.startsWith('vehicles.') ||
         item.name.startsWith('inventory_bans.') ||
         item.name.startsWith('tire_visual_check.') ||
+        item.name.startsWith('warehouses.') ||
+        item.name.startsWith('warehouse_storage_zones.') ||
+        item.name.startsWith('warehouse_putaway.') ||
         item.name.startsWith('mutasi.') ||
         item.name.startsWith('berita_acara.') ||
         item.name.startsWith('rotasi.') ||

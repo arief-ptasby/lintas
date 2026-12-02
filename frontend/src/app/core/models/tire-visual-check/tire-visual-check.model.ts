@@ -140,6 +140,7 @@ export interface ExecuteTvcFollowUpPayload {
   notes?: string;
   action_notes?: string;
   monitor_until?: string;
+  warehouse_id?: number;
 }
 
 export interface ExecuteTvcFollowUpResult {

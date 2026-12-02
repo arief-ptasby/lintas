@@ -49,6 +49,11 @@ export const queryKeys = {
     detail: (id: number) => [...queryKeys.vehicleDocuments.all, 'detail', id] as const,
     availableVehicles: [...['vehicle-documents'], 'available-vehicles'] as const,
   },
+  diChecklistCategories: {
+    all: ['di-checklist-categories'] as const,
+    list: (filters: Record<string, unknown> = {}) =>
+      [...queryKeys.diChecklistCategories.all, 'list', filters] as const,
+  },
   diChecklistItems: {
     all: ['di-checklist-items'] as const,
     list: (filters: Record<string, unknown> = {}) =>

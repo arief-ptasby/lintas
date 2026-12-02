@@ -1,12 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class FindDiChecklistItemDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
   q?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  category_id?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -28,10 +34,9 @@ export class FindDiChecklistItemDto {
 
 export class CreateDiChecklistItemDto {
   @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(200)
-  category!: string;
+  @Type(() => Number)
+  @IsInt()
+  category_id!: number;
 
   @ApiProperty()
   @IsString()
@@ -60,10 +65,9 @@ export class CreateDiChecklistItemDto {
 export class UpdateDiChecklistItemDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(200)
-  category?: string;
+  @Type(() => Number)
+  @IsInt()
+  category_id?: number;
 
   @ApiPropertyOptional()
   @IsOptional()

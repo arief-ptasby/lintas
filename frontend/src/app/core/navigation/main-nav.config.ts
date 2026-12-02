@@ -37,6 +37,12 @@ export const MAIN_NAV: NavItem[] = [
         permission: PERMISSIONS.MUTASI.READ,
       },
       {
+        text: 'Putaway Gudang',
+        link: '/warehouse-putaway',
+        icon: 'anticon-inbox',
+        permission: PERMISSIONS.WAREHOUSE_PUTAWAY.READ,
+      },
+      {
         text: 'Rotasi Ban',
         link: '/rotasi',
         icon: 'anticon-retweet',

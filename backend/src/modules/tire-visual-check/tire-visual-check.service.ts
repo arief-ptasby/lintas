@@ -311,7 +311,8 @@ export class TireVisualCheckService {
 
     const checklist = await this.buildChecklistGrouped();
     const kritisMap = await this.buildKritisMap();
-    this.ensureChecklistForAxlePositions(positions, checklist, kritisMap);
+    const inactiveOnlyPositions = await this.loadTirePositionsWithNoActiveItems();
+    this.ensureChecklistForAxlePositions(positions, checklist, kritisMap, inactiveOnlyPositions);
 
     return {
       vehicle: {
@@ -747,6 +748,21 @@ export class TireVisualCheckService {
    * Spare/CAD positions may not have rows in tire_checklist_items yet.
    * Synthesize the canonical 8 components so TVC modal is usable.
    */
+  /** Posisi yang punya master checklist tapi semua item nonaktif — jangan diisi template TVC. */
+  private async loadTirePositionsWithNoActiveItems(): Promise<Set<string>> {
+    const distinct = await this.prisma.tireChecklistItem.findMany({
+      select: { tire_position: true },
+      distinct: ['tire_position'],
+    });
+    const active = await this.prisma.tireChecklistItem.findMany({
+      where: { is_active: true },
+      select: { tire_position: true },
+      distinct: ['tire_position'],
+    });
+    const activeSet = new Set(active.map((row) => row.tire_position));
+    return new Set(distinct.map((row) => row.tire_position).filter((pos) => !activeSet.has(pos)));
+  }
+
   private ensureChecklistForAxlePositions(
     positions: TirePositionJson[],
     grouped: Record<
@@ -760,6 +776,7 @@ export class TireVisualCheckService {
       }>
     >,
     kritisMap: Record<string, boolean>,
+    inactiveOnlyPositions: Set<string>,
   ): void {
     const template =
       Object.values(grouped).find((items) => items.length >= TVC_COMPONENTS.length) ?? null;
@@ -770,6 +787,7 @@ export class TireVisualCheckService {
     for (const pos of positions) {
       const key = pos.name;
       if ((grouped[key]?.length ?? 0) > 0) continue;
+      if (inactiveOnlyPositions.has(key)) continue;
 
       const axlePosition = mapTirePositionToAxle(key);
       grouped[key] = TVC_COMPONENTS.map((component) => ({

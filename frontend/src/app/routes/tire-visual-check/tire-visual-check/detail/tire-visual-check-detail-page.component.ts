@@ -24,14 +24,15 @@ import {
   PERMISSIONS,
   queryKeys,
   SessionService,
+  WarehousesService,
   tvcFollowUpActionLabel,
   tvcFollowUpStatusColor,
   tvcStatusAkhirColor,
   tvcStatusApprovalColor,
 } from '@core';
 import { PageHeaderModule } from '@delon/abc/page-header';
-import { LintasAxleChassisVisualComponent, SHARED_IMPORTS } from '@shared';
-import { QueryClient, injectMutation } from '@tanstack/angular-query-experimental';
+import { LintasAxleChassisVisualComponent, LintasSelectComponent, SHARED_IMPORTS } from '@shared';
+import { QueryClient, injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
@@ -51,6 +52,7 @@ import { lastValueFrom } from 'rxjs';
     NzRadioModule,
     NzDatePickerModule,
     LintasAxleChassisVisualComponent,
+    LintasSelectComponent,
   ],
   templateUrl: './tire-visual-check-detail-page.component.html',
   styleUrls: ['./tire-visual-check-detail-page.component.less'],
@@ -62,6 +64,7 @@ export class TireVisualCheckDetailPageComponent {
   private readonly session = inject(SessionService);
   private readonly msg = inject(NzMessageService);
   private readonly queryClient = inject(QueryClient);
+  private readonly warehousesService = inject(WarehousesService);
 
   readonly headerActions = viewChild<TemplateRef<void>>('headerActionsTpl');
 
@@ -102,6 +105,27 @@ export class TireVisualCheckDetailPageComponent {
   readonly followUpSentAt = signal<Date | null>(new Date());
   readonly followUpNotes = signal('');
   readonly followUpMonitorUntil = signal<Date | null>(null);
+  readonly followUpWarehouseId = signal<number | null>(null);
+
+  readonly followUpNeedsWarehouse = computed(() => {
+    const a = this.followUpAction();
+    return a === 'LEPAS_GUDANG' || a === 'VULKANISIR';
+  });
+
+  readonly followUpWarehousesQuery = injectQuery(() => {
+    const regionalId = this.item?.regional_id;
+    return {
+      queryKey: ['warehouses', 'tvc-follow-up', regionalId ?? 0],
+      queryFn: () =>
+        lastValueFrom(this.warehousesService.list({ regional_id: regionalId!, per_page: 100 })),
+      enabled: regionalId != null && this.followUpModalVisible(),
+    };
+  });
+
+  readonly followUpWarehouseOptions = computed(() => {
+    const rows = this.followUpWarehousesQuery.data()?.data ?? [];
+    return rows.map((w) => ({ value: w.id, label: `${w.code} · ${w.name}` }));
+  });
 
   get item() {
     return this.checkQuery.data();
@@ -362,6 +386,15 @@ export class TireVisualCheckDetailPageComponent {
 
     if (action === 'LEPAS_GUDANG' || action === 'LEPAS_AFKIR') {
       body.notes = notes || undefined;
+    }
+
+    if (action === 'LEPAS_GUDANG' || action === 'VULKANISIR') {
+      const wh = this.followUpWarehouseId();
+      if (!wh) {
+        this.msg.warning('Pilih gudang tujuan (staging)');
+        return;
+      }
+      body.warehouse_id = wh;
     }
 
     this.followUpMutation.mutate({ id, position: fu.tire_position, body });

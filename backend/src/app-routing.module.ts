@@ -14,6 +14,8 @@ import { TireVisualCheckModule } from './modules/tire-visual-check/tire-visual-c
 import { tire_visual_check } from './modules/tire-visual-check/tire-visual-check-routing';
 import { MutasiModule } from './modules/mutasi/mutasi.module';
 import { mutasi } from './modules/mutasi/mutasi-routing';
+import { WarehousePutawayModule } from './modules/warehouse-putaway/warehouse-putaway.module';
+import { warehouse_putaway } from './modules/warehouse-putaway/warehouse-putaway-routing';
 import { BeritaAcaraModule } from './modules/berita-acara/berita-acara.module';
 import { berita_acara } from './modules/berita-acara/berita-acara-routing';
 import { RotasiModule } from './modules/rotasi/rotasi.module';
@@ -33,6 +35,7 @@ const ROUTES = [
   ...inventory_bans,
   ...tire_visual_check,
   ...mutasi,
+  ...warehouse_putaway,
   ...berita_acara,
   ...rotasi,
   ...vulkanisir,
@@ -50,6 +53,7 @@ const ROUTES = [
     InventoryBansModule,
     TireVisualCheckModule,
     MutasiModule,
+    WarehousePutawayModule,
     BeritaAcaraModule,
     RotasiModule,
     VulkanisirModule,

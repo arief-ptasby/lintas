@@ -4,6 +4,7 @@ import {
   PERMISSIONS,
   SessionService,
   Warehouse,
+  warehouseStorageTypeLabel,
   WarehousesService,
   mutationErrorMessage,
 } from '@core';
@@ -51,6 +52,18 @@ export class WarehousesComponent {
     { title: 'Kode', index: 'code', width: '140px' },
     { title: 'Nama', index: 'name' },
     {
+      title: 'Tipe',
+      index: 'storage_type',
+      width: '160px',
+      format: (item: Warehouse) => warehouseStorageTypeLabel(item.storage_type),
+    },
+    {
+      title: 'Kapasitas',
+      index: 'capacity_tire',
+      width: '100px',
+      format: (item: Warehouse) => (item.capacity_tire != null ? String(item.capacity_tire) : '—'),
+    },
+    {
       title: 'Actions',
       fixed: 'right',
       width: '120px',
@@ -64,7 +77,7 @@ export class WarehousesComponent {
         },
         {
           icon: 'delete',
-          tooltip: 'Hapus',
+          tooltip: 'Nonaktifkan',
           className: 'text-error',
           pop: 'Nonaktifkan gudang ini?',
           iif: () => this.canDelete(),

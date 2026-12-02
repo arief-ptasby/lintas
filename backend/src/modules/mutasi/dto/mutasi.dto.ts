@@ -10,6 +10,7 @@ import {
   IsString,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { PaginationDto } from '../../../common/dto/pagination.dto';
 
@@ -72,6 +73,12 @@ export class LepasBanDto {
   @ApiProperty({ enum: LEPAS_STATUS, example: TireInventoryStatus.Gudang })
   @IsIn(LEPAS_STATUS)
   status_akhir!: (typeof LEPAS_STATUS)[number];
+
+  @ApiProperty()
+  @ValidateIf((o: LepasBanDto) => o.status_akhir === TireInventoryStatus.Gudang)
+  @Type(() => Number)
+  @IsInt()
+  warehouse_id?: number;
 
   @ApiProperty({ enum: TireCondition, example: TireCondition.Baru })
   @IsEnum(TireCondition)

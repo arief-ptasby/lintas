@@ -18,6 +18,7 @@ import { usersRoutes } from './user-management/routes';
 import { vehicleDocumentsRoutes } from './vehicle-documents/routes';
 import { vehiclesRoutes } from './vehicles/routes';
 import { vulkanisirRoutes } from './vulkanisir/routes';
+import { warehousePutawayRoutes } from './warehouse-putaway/routes';
 
 export const routes: Routes = [
   // Print sheet must sit outside LayoutBasic so sidebar/header are not in the DOM.
@@ -69,6 +70,7 @@ export const routes: Routes = [
       ...tireVisualCheckRoutes,
       ...rotasiRoutes,
       ...vulkanisirRoutes,
+      ...warehousePutawayRoutes,
       ...alihSupplyRoutes,
       ...beritaAcaraRoutes,
       ...vehicleDocumentsRoutes,

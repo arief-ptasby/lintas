@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { API_PATHS } from '../../../common/constants/api-paths.constant';
 import { PrismaPaginationService } from '../../../core/prisma/prisma-pagination.service';
 import { PrismaService } from '../../../core/prisma/prisma.service';
+import { ensureStagingZone } from '../warehouse-storage-zones/warehouse-storage-zone.util';
 import { CreateWarehouseDto, FindWarehouseDto, UpdateWarehouseDto } from './dto/warehouse.dto';
 import { Warehouse, WarehouseDetail } from './entities/warehouse.entity';
 
@@ -12,6 +13,9 @@ export class WarehousesService {
     id: true,
     code: true,
     name: true,
+    address: true,
+    capacity_tire: true,
+    storage_type: true,
     regional_id: true,
     terminal_id: true,
     is_active: true,
@@ -80,15 +84,23 @@ export class WarehousesService {
     await this.assertCodeUnique(code);
     await this.validateRegionalTerminal(dto.regional_id, dto.terminal_id);
 
-    return this.prisma.warehouse.create({
-      data: {
-        code,
-        name: dto.name.trim(),
-        regional_id: dto.regional_id,
-        terminal_id: dto.terminal_id,
-        is_active: dto.is_active ?? true,
-      },
-      select: this.warehouseSelect,
+    return this.prisma.$transaction(async (tx) => {
+      const warehouse = await tx.warehouse.create({
+        data: {
+          code,
+          name: dto.name.trim(),
+          address: dto.address?.trim() || null,
+          capacity_tire: dto.capacity_tire ?? null,
+          storage_type: dto.storage_type ?? null,
+          regional_id: dto.regional_id,
+          terminal_id: dto.terminal_id,
+          is_active: dto.is_active ?? true,
+        },
+        select: this.warehouseSelect,
+      });
+
+      await ensureStagingZone(tx, warehouse.id);
+      return warehouse;
     });
   }
 
@@ -113,6 +125,9 @@ export class WarehousesService {
 
     if (dto.code !== undefined) data.code = dto.code.trim().toUpperCase();
     if (dto.name !== undefined) data.name = dto.name.trim();
+    if (dto.address !== undefined) data.address = dto.address?.trim() || null;
+    if (dto.capacity_tire !== undefined) data.capacity_tire = dto.capacity_tire;
+    if (dto.storage_type !== undefined) data.storage_type = dto.storage_type;
     if (dto.regional_id !== undefined) data.regional = { connect: { id: dto.regional_id } };
     if (dto.terminal_id !== undefined) data.terminal = { connect: { id: dto.terminal_id } };
     if (dto.is_active !== undefined) data.is_active = dto.is_active;

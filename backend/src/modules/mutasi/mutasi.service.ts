@@ -24,6 +24,10 @@ import { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
 import { PrismaPaginationService } from '../../core/prisma/prisma-pagination.service';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { BeritaAcaraService } from '../berita-acara/berita-acara.service';
+import {
+  loadStagingZoneOrThrow,
+  recordStorageMovement,
+} from '../settings/warehouse-storage-zones/warehouse-storage-zone.util';
 import { FindMutasiVehicleDto, LepasBanDto, PasangBanDto } from './dto/mutasi.dto';
 import {
   MutasiPhoto,
@@ -54,6 +58,9 @@ export type LepasInternalInput = {
   tx?: Prisma.TransactionClient;
   /** Skip auto BA (caller handles) */
   skipBa?: boolean;
+  /** Wajib jika statusAkhir = Gudang — ban masuk zona staging gudang ini */
+  warehouseId?: number;
+  userId?: number;
 };
 
 export type LepasInternalResult = {
@@ -133,6 +140,11 @@ export class MutasiService {
         where: {
           status: TireInventoryStatus.Gudang,
           warehouse: { regional_id: vehicle.regional_id, is_active: true },
+          warehouse_zone_id: { not: null },
+          warehouse_zone: {
+            is_staging: false,
+            is_active: true,
+          },
         },
         orderBy: { serial_number: 'asc' },
         select: {
@@ -228,12 +240,28 @@ export class MutasiService {
         id: true,
         serial_number: true,
         status: true,
+        warehouse_id: true,
+        warehouse_zone_id: true,
         warehouse: { select: { regional_id: true } },
+        warehouse_zone: { select: { is_staging: true, is_active: true } },
       },
     });
     if (!ban) throw new NotFoundException(`Inventory ban #${dto.inventory_ban_id} not found`);
     if (ban.status !== TireInventoryStatus.Gudang) {
       throw new BadRequestException('Ban tidak tersedia di Gudang');
+    }
+    if (
+      !ban.warehouse_zone_id ||
+      !ban.warehouse_zone ||
+      ban.warehouse_zone.is_staging ||
+      !ban.warehouse_zone.is_active
+    ) {
+      throw new BadRequestException(
+        'Ban belum di-putaway ke zona penyimpanan (masih staging atau tanpa lokasi)',
+      );
+    }
+    if (ban.warehouse?.regional_id !== vehicle.regional_id) {
+      throw new BadRequestException('Ban gudang harus satu regional dengan armada');
     }
 
     const positions = normalizeTirePositions(vehicle.axle.tire_positions);
@@ -265,15 +293,31 @@ export class MutasiService {
     const now = new Date();
 
     const log = await this.prisma.$transaction(async (tx) => {
+      const zoneId = ban.warehouse_zone_id!;
+      const warehouseId = ban.warehouse_id!;
+
       await tx.inventoryBan.update({
         where: { id: ban.id },
         data: {
           status: TireInventoryStatus.Terpasang,
-          vehicle_id: vehicleId,
+          vehicle: { connect: { id: vehicleId } },
           tire_position: dto.tire_position,
           mount_odometer_km: dto.mount_odometer_km,
           mounted_at: now,
+          warehouse: { disconnect: true },
+          warehouse_zone: { disconnect: true },
         },
+      });
+
+      await recordStorageMovement(tx, {
+        warehouseId,
+        zoneId,
+        inventoryBanId: ban.id,
+        movementType: 'PICK',
+        qtyDelta: -1,
+        referenceType: 'mutasi',
+        notes: `Pasang ke armada ${vehicle.fleet_code}`,
+        userId: user.sub,
       });
 
       if (dto.mount_odometer_km > vehicle.odometer) {
@@ -344,6 +388,9 @@ export class MutasiService {
     files: MutasiUploadFiles = { photosBefore: [], photosAfter: [] },
   ) {
     const dto = await this.validateDto(LepasBanDto, rawDto);
+    if (dto.status_akhir === TireInventoryStatus.Gudang && !dto.warehouse_id) {
+      throw new BadRequestException('warehouse_id wajib dipilih untuk status akhir Gudang');
+    }
     const actor = await this.resolveActor(user);
     const photosBefore = await this.savePhotos(files.photosBefore, 'before');
     const photosAfter = await this.savePhotos(files.photosAfter, 'after');
@@ -358,6 +405,8 @@ export class MutasiService {
       photosBefore,
       photosAfter,
       actor,
+      warehouseId: dto.warehouse_id,
+      userId: user.sub,
     });
 
     const workspace = await this.findOne(vehicleId);
@@ -404,18 +453,50 @@ export class MutasiService {
     const photosBefore = (input.photosBefore ?? []) as Prisma.InputJsonValue;
     const photosAfter = (input.photosAfter ?? []) as Prisma.InputJsonValue;
 
+    let stagingZoneId: number | null = null;
+    let stagingWarehouseId: number | null = null;
+
+    if (input.statusAkhir === TireInventoryStatus.Gudang) {
+      if (!input.warehouseId) {
+        throw new BadRequestException('warehouse_id wajib dipilih untuk status akhir Gudang');
+      }
+      const wh = await db.warehouse.findUnique({
+        where: { id: input.warehouseId },
+        select: { id: true, is_active: true, regional_id: true },
+      });
+      if (!wh?.is_active) {
+        throw new NotFoundException('Gudang tidak ditemukan');
+      }
+      if (wh.regional_id !== vehicle.regional_id) {
+        throw new BadRequestException('Gudang harus berada di regional yang sama dengan armada');
+      }
+      stagingWarehouseId = wh.id;
+      const staging = await loadStagingZoneOrThrow(db, wh.id);
+      stagingZoneId = staging.id;
+    }
+
     const run = async (tx: Prisma.TransactionClient) => {
+      const banData: Prisma.InventoryBanUpdateInput = {
+        status: input.statusAkhir,
+        condition: input.conditionAkhir,
+        vehicle: { disconnect: true },
+        tire_position: null,
+        odometer_km: cumulativeKm,
+        mount_odometer_km: null,
+        mounted_at: null,
+      };
+
+      if (input.statusAkhir === TireInventoryStatus.Gudang && stagingWarehouseId && stagingZoneId) {
+        banData.warehouse = { connect: { id: stagingWarehouseId } };
+        banData.warehouse_zone = { connect: { id: stagingZoneId } };
+      } else {
+        banData.warehouse = { disconnect: true };
+        banData.warehouse_zone = { disconnect: true };
+      }
+
       await tx.inventoryBan.update({
         where: { id: ban.id },
-        data: {
-          status: input.statusAkhir,
-          condition: input.conditionAkhir,
-          vehicle_id: null,
-          tire_position: null,
-          odometer_km: cumulativeKm,
-          mount_odometer_km: null,
-          mounted_at: null,
-        },
+        data: banData,
       });
 
       if (input.unmountOdometerKm > vehicle.odometer) {
@@ -425,7 +506,7 @@ export class MutasiService {
         });
       }
 
-      return tx.tireTransactionLog.create({
+      const log = await tx.tireTransactionLog.create({
         data: {
           inventory_ban_id: ban.id,
           transaction_type: TireTransactionType.LEPAS,
@@ -445,6 +526,22 @@ export class MutasiService {
           tvc_follow_up_id: input.tvcFollowUpId ?? null,
         },
       });
+
+      if (input.statusAkhir === TireInventoryStatus.Gudang && stagingWarehouseId && stagingZoneId) {
+        await recordStorageMovement(tx, {
+          warehouseId: stagingWarehouseId,
+          zoneId: stagingZoneId,
+          inventoryBanId: ban.id,
+          movementType: 'IN_STAGING',
+          qtyDelta: 1,
+          referenceType: 'mutasi',
+          referenceId: log.id,
+          notes: notes,
+          userId: input.userId ?? null,
+        });
+      }
+
+      return log;
     };
 
     const log = input.tx ? await run(input.tx) : await this.prisma.$transaction(run);

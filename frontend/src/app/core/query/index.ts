@@ -11,6 +11,7 @@ export * from './companies.queries';
 export * from './axles.queries';
 export * from './warehouses.queries';
 export * from './vehicle-documents.queries';
+export * from './di-checklist-categories.queries';
 export * from './di-checklist-items.queries';
 export * from './tire-sizes.queries';
 export * from './tire-checklist-items.queries';

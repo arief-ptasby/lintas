@@ -1,0 +1,101 @@
+<page-header title="Putaway Gudang">
+  <p class="putaway__hint">Pindahkan ban dari zona staging ke lokasi penyimpanan.</p>
+</page-header>
+
+<div class="putaway__filters mb-md">
+  <label>Gudang</label>
+  <lintas-select
+    [options]="warehouseOptions()"
+    [ngModel]="warehouseId()"
+    (ngModelChange)="onWarehouseChange($event)"
+    placeholder="Pilih gudang"
+  />
+  @if (warehouseId()) {
+    <input
+      nz-input
+      class="putaway__search"
+      placeholder="Cari no. seri / merek"
+      [ngModel]="searchQ()"
+      (ngModelChange)="searchQ.set($event); page.set(1)"
+    />
+  }
+</div>
+
+@if (warehouseId()) {
+  @if (canPutaway()) {
+    <button nz-button nzType="primary" class="mb-md" (click)="openPutaway()">
+      Putaway ({{ selectedBanIds().length }})
+    </button>
+  }
+
+  <nz-spin [nzSpinning]="stagingQuery.isPending()">
+    <nz-table
+      #stagingTable
+      nzSize="small"
+      [nzData]="stagingQuery.data()?.data ?? []"
+      [nzFrontPagination]="false"
+      [nzTotal]="stagingQuery.data()?.total ?? 0"
+      [nzPageIndex]="page()"
+      [nzPageSize]="20"
+      (nzPageIndexChange)="page.set($event)"
+    >
+      <thead>
+        <tr>
+          <th nzWidth="48px"></th>
+          <th>No. Seri</th>
+          <th>Merek</th>
+          <th>Ukuran</th>
+          <th>Kondisi</th>
+          <th>Zona staging</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of stagingTable.data; track row.id) {
+          <tr>
+            <td>
+              <label
+                nz-checkbox
+                [nzChecked]="selectedBanIds().includes(row.id)"
+                (nzCheckedChange)="toggleBan(row.id, $event)"
+              ></label>
+            </td>
+            <td>{{ row.serial_number }}</td>
+            <td>{{ row.brand }}</td>
+            <td>{{ row.tire_size.dimension || row.tire_size.size_code }}</td>
+            <td>{{ row.condition }}</td>
+            <td>{{ row.warehouse_zone.code }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </nz-spin>
+} @else {
+  <nz-empty nzNotFoundContent="Pilih gudang untuk melihat antrian staging" />
+}
+
+<nz-modal
+  [nzVisible]="putawayOpen()"
+  nzTitle="Putaway ke zona"
+  [nzOkLoading]="putawayMutation.isPending()"
+  (nzOnCancel)="putawayOpen.set(false)"
+  (nzOnOk)="submitPutaway()"
+>
+  <ng-container *nzModalContent>
+    <p>{{ selectedBanIds().length }} ban akan dipindahkan dari staging.</p>
+    <label>Zona tujuan</label>
+    <lintas-select
+      [options]="targetZoneOptions()"
+      [ngModel]="targetZoneId()"
+      (ngModelChange)="targetZoneId.set($event)"
+      placeholder="Pilih zona"
+    />
+    <label class="mt-md">Catatan (opsional)</label>
+    <textarea
+      nz-input
+      rows="2"
+      [ngModel]="putawayNotes()"
+      (ngModelChange)="putawayNotes.set($event)"
+    ></textarea>
+    <p class="putaway__hint">Jika melebihi kapasitas maksimum, sistem akan memberi peringatan tetap melanjutkan.</p>
+  </ng-container>
+</nz-modal>

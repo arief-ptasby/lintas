@@ -12,6 +12,7 @@ import {
   MutasiWorkspace,
   PERMISSIONS,
   SessionService,
+  WarehousesService,
   TirePosition,
   injectMutasiWorkspaceQuery,
   mutationErrorMessage,
@@ -26,7 +27,7 @@ import {
   LintasSelectOption,
   SHARED_IMPORTS,
 } from '@shared';
-import { QueryClient, injectMutation } from '@tanstack/angular-query-experimental';
+import { QueryClient, injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import { NzListModule } from 'ng-zorro-antd/list';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
@@ -58,6 +59,7 @@ export class MutasiDetailPageComponent {
   private readonly session = inject(SessionService);
   private readonly msg = inject(NzMessageService);
   private readonly queryClient = inject(QueryClient);
+  private readonly warehousesService = inject(WarehousesService);
 
   readonly vehicleId = computed(() =>
     parseRouteId(this.route.snapshot.paramMap.get('vehicleId') ?? undefined),
@@ -84,6 +86,32 @@ export class MutasiDetailPageComponent {
   readonly lepasNotes = signal('');
   readonly lepasPhotosBefore = signal<File[]>([]);
   readonly lepasPhotosAfter = signal<File[]>([]);
+  readonly lepasWarehouseId = signal<number | null>(null);
+
+  readonly lepasTargetsGudang = computed(() => this.lepasStatus() === 'Gudang');
+
+  readonly lepasWarehousesQuery = injectQuery(() => {
+    const regionalId = this.workspace?.vehicle.regional_id;
+    return {
+      queryKey: ['warehouses', 'mutasi-lepas', regionalId ?? 0],
+      queryFn: () =>
+        lastValueFrom(
+          this.warehousesService.list({
+            regional_id: regionalId,
+            per_page: 100,
+          }),
+        ),
+      enabled: regionalId != null,
+    };
+  });
+
+  readonly lepasWarehouseSelectOptions = computed((): LintasSelectOption[] => {
+    const rows = this.lepasWarehousesQuery.data()?.data ?? [];
+    return rows.map((w) => ({
+      value: w.id,
+      label: `${w.code} · ${w.name}`,
+    }));
+  });
 
   readonly statusOptions = MUTASI_LEPAS_STATUS_OPTIONS;
   readonly conditionOptions = MUTASI_CONDITION_OPTIONS;
@@ -175,16 +203,20 @@ export class MutasiDetailPageComponent {
       if (!vehicleId || !ban) {
         return Promise.reject(new Error('Data lepas tidak lengkap'));
       }
+      const payload = {
+        inventory_ban_id: ban.id,
+        unmount_odometer_km: this.lepasOdometer(),
+        status_akhir: this.lepasStatus(),
+        condition_akhir: this.lepasCondition(),
+        notes: this.lepasNotes().trim() || undefined,
+        ...(this.lepasStatus() === 'Gudang' && this.lepasWarehouseId()
+          ? { warehouse_id: this.lepasWarehouseId()! }
+          : {}),
+      };
       return lastValueFrom(
         this.service.lepas(
           vehicleId,
-          {
-            inventory_ban_id: ban.id,
-            unmount_odometer_km: this.lepasOdometer(),
-            status_akhir: this.lepasStatus(),
-            condition_akhir: this.lepasCondition(),
-            notes: this.lepasNotes().trim() || undefined,
-          },
+          payload,
           {
             photosBefore: this.lepasPhotosBefore(),
             photosAfter: this.lepasPhotosAfter(),
@@ -239,6 +271,7 @@ export class MutasiDetailPageComponent {
     this.lepasNotes.set('');
     this.lepasPhotosBefore.set([]);
     this.lepasPhotosAfter.set([]);
+    this.lepasWarehouseId.set(null);
     this.lepasOpen.set(true);
   }
 
@@ -251,6 +284,10 @@ export class MutasiDetailPageComponent {
   }
 
   submitLepas(): void {
+    if (this.lepasStatus() === 'Gudang' && !this.lepasWarehouseId()) {
+      this.msg.warning('Pilih gudang tujuan untuk ban masuk staging');
+      return;
+    }
     this.lepasMutation.mutate();
   }
 
@@ -304,5 +341,6 @@ export class MutasiDetailPageComponent {
     this.lepasNotes.set('');
     this.lepasPhotosBefore.set([]);
     this.lepasPhotosAfter.set([]);
+    this.lepasWarehouseId.set(null);
   }
 }
